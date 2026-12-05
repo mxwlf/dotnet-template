@@ -11,6 +11,8 @@ namespace Library.Example.Tests.Unit;
 /// <param name="respond">Creates a response for each one-based request attempt.</param>
 internal sealed class ScriptedHandler(Func<int, HttpResponseMessage> respond) : HttpMessageHandler
 {
+    private readonly Func<int, HttpResponseMessage> _respond = respond;
+
     /// <summary>
     /// The base directory used by the test catalog.
     /// </summary>
@@ -76,6 +78,6 @@ internal sealed class ScriptedHandler(Func<int, HttpResponseMessage> respond) : 
         RequestUri = request.RequestUri;
         Method = request.Method;
         Attempts++;
-        return Task.FromResult(respond(Attempts));
+        return Task.FromResult(_respond(Attempts));
     }
 }

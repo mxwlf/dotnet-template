@@ -144,9 +144,9 @@ check-dotnet: ## Verify an installed .NET SDK satisfies the version pinned in gl
 # commit. Acceptance starts with the same checks and can grow independently.
 # The foundation exercises candidate creation with its example package.
 check: export RestoreLockedMode := true
-check: lint make-contract-test security-exceptions-check branch-reconciliation-test release-bundle-test analyzers-verify xml-documentation-test coverage ## Run read-only checks, tests, and coverage
+check: jetbrains-inspection-test lint make-contract-test security-exceptions-check branch-reconciliation-test release-bundle-test analyzers-verify xml-documentation-test coverage ## Run read-only checks, tests, and coverage
 
-ci: make-contract-test security-exceptions-check branch-reconciliation-test pre-commit release-bundle-test build analyzers-verify xml-documentation-test test coverage ## Run the foundation CI checks (what pipelines invoke)
+ci: jetbrains-inspection-test make-contract-test security-exceptions-check branch-reconciliation-test pre-commit release-bundle-test build analyzers-verify xml-documentation-test test coverage ## Run the foundation CI checks (what pipelines invoke)
 
 # Validate exception metadata even when dependency review is unavailable.
 .PHONY: security-exceptions-check
@@ -202,6 +202,10 @@ release-bundle-verify: check-python ## Check the bundle payload against its mani
 verify-accepted-candidate: check-python ## Match a bundle to trusted evidence and expected metadata
 	$(PYTHON) eng/scripts/release_bundle.py verify-accepted "$$RELEASE_OUTPUT" "$$RELEASE_EVIDENCE" \
 		--version "$$RELEASE_VERSION" --commit "$$RELEASE_COMMIT"
+
+.PHONY: jetbrains-inspection-test
+jetbrains-inspection-test: check-python ## Test JetBrains inspection report handling
+	$(PYTHON) -m unittest discover -s tests -p test_inspectcode.py
 
 release-bundle-test: check-python ## Test the release bundle contract
 	$(PYTHON) -m unittest discover -s tests -p 'test_release_bundle.py'
@@ -334,8 +338,9 @@ rebuild: ## Clean, then build the solution
 	$(MAKE) clean
 	$(MAKE) build
 
-build: check-dotnet prune-stale-output ## Build every project with analyzers enforced
+build: check-dotnet prune-stale-output tools ## Build every project with analyzers enforced
 	dotnet build "$(SOLUTION)" --configuration $(CONFIGURATION)
+	$(PYTHON) eng/scripts/inspectcode.py "$(CONFIGURATION)"
 
 # Tests run on Microsoft.Testing.Platform (opted into by the "test" section of global.json), which
 # makes every test project a self-contained executable that hosts its own test framework.
