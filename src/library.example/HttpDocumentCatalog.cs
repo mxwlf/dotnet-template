@@ -1,16 +1,18 @@
+using Library.Example.Abstractions;
+using Microsoft.Extensions.Http.Resilience;
+using Polly;
 using System.Net;
 using System.Text.Json;
 
-using Library.Example.Abstractions;
-
-using Microsoft.Extensions.Http.Resilience;
-
-using Polly;
-
 namespace Library.Example;
 
+/// <summary>
+/// Reads document page counts from JSON metadata over HTTP.
+/// </summary>
+/// <param name="client">The HTTP client configured with the catalog directory.</param>
 internal sealed class HttpDocumentCatalog(HttpClient client) : IDocumentCatalog
 {
+    /// <inheritdoc/>
     public async Task<int> GetPageCountAsync(string documentId, CancellationToken cancellationToken)
     {
         var path = GetDocumentPath(documentId);
@@ -41,6 +43,11 @@ internal sealed class HttpDocumentCatalog(HttpClient client) : IDocumentCatalog
         }
     }
 
+    /// <summary>
+    /// Maps an HTTP transport error to a catalog failure classification.
+    /// </summary>
+    /// <param name="exception">The failed HTTP request.</param>
+    /// <returns>The catalog failure corresponding to the transport error.</returns>
     internal static DocumentCatalogFailure ClassifyTransportError(HttpRequestException exception)
     {
         var error = exception.HttpRequestError;
@@ -54,6 +61,13 @@ internal sealed class HttpDocumentCatalog(HttpClient client) : IDocumentCatalog
             : DocumentCatalogFailure.Rejected;
     }
 
+    /// <summary>
+    /// Validates a document identifier and constructs its relative metadata path.
+    /// </summary>
+    /// <param name="documentId">The catalog identifier used as the metadata filename.</param>
+    /// <returns>The relative path to the document's JSON metadata.</returns>
+    /// <exception cref="ArgumentException">The identifier is empty, whitespace, or contains unsupported characters.</exception>
+    /// <exception cref="ArgumentNullException">The identifier is null.</exception>
     private static Uri GetDocumentPath(string documentId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(documentId);
@@ -65,6 +79,11 @@ internal sealed class HttpDocumentCatalog(HttpClient client) : IDocumentCatalog
         return new Uri(documentId + ".json", UriKind.Relative);
     }
 
+    /// <summary>
+    /// Rejects unsuccessful HTTP responses with a classified catalog failure.
+    /// </summary>
+    /// <param name="response">The response returned by the catalog.</param>
+    /// <exception cref="DocumentCatalogException">The response reports an unsuccessful status.</exception>
     private static void EnsureSuccess(HttpResponseMessage response)
     {
         if (response.IsSuccessStatusCode)
@@ -82,6 +101,13 @@ internal sealed class HttpDocumentCatalog(HttpClient client) : IDocumentCatalog
         throw new DocumentCatalogException(failure, $"The catalog returned HTTP {response.StatusCode:D}.");
     }
 
+    /// <summary>
+    /// Reads and validates the page count from document metadata.
+    /// </summary>
+    /// <param name="json">The UTF-8 encoded metadata response.</param>
+    /// <returns>The positive page count in the metadata.</returns>
+    /// <exception cref="JsonException">The metadata is not valid JSON.</exception>
+    /// <exception cref="DocumentCatalogException">The metadata does not contain a positive page count.</exception>
     private static int ReadPageCount(byte[] json)
     {
         using var document = JsonDocument.Parse(json);

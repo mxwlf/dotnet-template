@@ -39,6 +39,12 @@ public static class PageRange
         return Expand(ranges);
     }
 
+    /// <summary>
+    /// Parses one page number or inclusive range.
+    /// </summary>
+    /// <param name="term">The portion of the selection containing one number or range.</param>
+    /// <returns>The first and last page in the term.</returns>
+    /// <exception cref="FormatException">A number is invalid or the range endpoints are reversed.</exception>
     private static (int First, int Last) ParseTerm(ReadOnlySpan<char> term)
     {
         var dash = term.IndexOf('-');
@@ -58,6 +64,12 @@ public static class PageRange
         return (first, last);
     }
 
+    /// <summary>
+    /// Parses a page number consisting of decimal digits.
+    /// </summary>
+    /// <param name="text">The page number, optionally surrounded by whitespace.</param>
+    /// <returns>The parsed page number.</returns>
+    /// <exception cref="FormatException">The text is not a decimal integer in the supported range.</exception>
     private static int ReadPage(ReadOnlySpan<char> text)
     {
         var digits = text.Trim();
@@ -69,6 +81,11 @@ public static class PageRange
         return page;
     }
 
+    /// <summary>
+    /// Expands sorted ranges into distinct pages in ascending order.
+    /// </summary>
+    /// <param name="ranges">The validated page ranges, sorted by their first and last pages.</param>
+    /// <returns>A sequence that yields each selected page once.</returns>
     private static IEnumerable<int> Expand(List<(int First, int Last)> ranges)
     {
         var previousEnd = 0;

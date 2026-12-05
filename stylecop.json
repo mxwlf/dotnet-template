@@ -1,0 +1,10 @@
+{
+  "settings": {
+    "orderingRules": {
+      "systemUsingDirectivesFirst": false
+    },
+    "documentationRules": {
+      "documentPrivateElements": true
+    }
+  }
+}

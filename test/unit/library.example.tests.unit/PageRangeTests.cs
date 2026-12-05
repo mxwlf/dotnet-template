@@ -7,6 +7,9 @@ namespace Library.Example.Tests.Unit;
 /// </summary>
 public class PageRangeTests
 {
+    /// <summary>
+    /// Checks that overlapping ranges produce unique pages in ascending order.
+    /// </summary>
     [Fact]
     public void Parse_WhenRangesOverlap_ThenReturnsEachPageOnceInAscendingOrder()
     {
@@ -20,6 +23,9 @@ public class PageRangeTests
         pages.Should().Equal([1, 3, 4, 5, 6, 8], "ranges include both endpoints and overlapping selections print a page once");
     }
 
+    /// <summary>
+    /// Checks that a large range can be consumed incrementally.
+    /// </summary>
     [Fact]
     public void Parse_WhenTheRangeCoversEveryRepresentablePage_ThenCanReadOnlyTheFirstPages()
     {
@@ -33,6 +39,9 @@ public class PageRangeTests
         pages.Should().Equal([1, 2], "a large valid range can be consumed incrementally");
     }
 
+    /// <summary>
+    /// Checks that enumeration stops after the largest representable page number.
+    /// </summary>
     [Fact]
     public void Parse_WhenTheFinalPageIsIntMaxValue_ThenStopsAfterTheEndpoint()
     {
@@ -46,6 +55,10 @@ public class PageRangeTests
         pages.Should().Equal([int.MaxValue - 1, int.MaxValue], "the largest valid page is returned once and terminates the range");
     }
 
+    /// <summary>
+    /// Checks that malformed terms are rejected before enumeration.
+    /// </summary>
+    /// <param name="expression">The malformed page selection expression.</param>
     [Theory]
     [InlineData("")]
     [InlineData(" ")]
@@ -69,6 +82,10 @@ public class PageRangeTests
         act.Should().Throw<FormatException>("a malformed term invalidates the whole selection before enumeration starts");
     }
 
+    /// <summary>
+    /// Checks that selections outside the document bounds are rejected.
+    /// </summary>
+    /// <param name="expression">The page selection containing an out-of-range page.</param>
     [Theory]
     [InlineData("0")]
     [InlineData("9")]
@@ -83,6 +100,9 @@ public class PageRangeTests
         act.Should().Throw<ArgumentOutOfRangeException>("every selected page must exist in the document");
     }
 
+    /// <summary>
+    /// Checks that a document page count must be positive.
+    /// </summary>
     [Fact]
     public void Parse_WhenTheDocumentHasNoPages_ThenRejectsThePageCount()
     {
