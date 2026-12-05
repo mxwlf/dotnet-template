@@ -12,13 +12,15 @@ namespace Library.Example;
 /// <param name="client">The HTTP client configured with the catalog directory.</param>
 internal sealed class HttpDocumentCatalog(HttpClient client) : IDocumentCatalog
 {
+    private readonly HttpClient _client = client;
+
     /// <inheritdoc/>
     public async Task<int> GetPageCountAsync(string documentId, CancellationToken cancellationToken)
     {
         var path = GetDocumentPath(documentId);
         try
         {
-            using var response = await client.GetAsync(path, cancellationToken).ConfigureAwait(false);
+            using var response = await _client.GetAsync(path, cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             EnsureSuccess(response);
             var json = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);

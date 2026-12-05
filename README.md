@@ -108,6 +108,14 @@ Release builds enforce comment presence and basic structure; reviewers must stil
 check that comments accurately explain the code. Generated code is excluded.
 `make xml-documentation-test` verifies the rule against a small Release build.
 
+The pinned JetBrains command-line inspections run as part of `make build`,
+and therefore also run in pre-commit and CI. The shared
+[`dotnet-template.slnx.DotSettings`](dotnet-template.slnx.DotSettings) file
+provides Rider and the inspection gate with the same inspection severities.
+The gate fails on JetBrains warnings and errors. It runs after the .NET build,
+so plain `dotnet build` runs the Roslyn analyzers alone. Personal Rider settings
+and tool versions can still affect editor findings.
+
 When a dependency or project change affects analyzer rules, run
 `make analyzers-sync` and commit the generated configuration with the change.
 The pre-commit hook verifies the staged configuration when analyzer inputs

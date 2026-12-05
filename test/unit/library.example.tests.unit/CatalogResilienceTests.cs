@@ -90,6 +90,8 @@ public class CatalogResilienceTests
     public async Task GetPageCountAsync_WhenTheCallerCancelsAfterTheFirstRequest_ThenPropagatesCancellation()
     {
         // Arrange
+        // Both callbacks finish before the using scope disposes the source.
+        // ReSharper disable AccessToDisposedClosure
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         using var transport = new ScriptedHandler(_ =>
         {
@@ -105,5 +107,6 @@ public class CatalogResilienceTests
         // Assert
         await lookup.Should().ThrowAsync<OperationCanceledException>("the caller withdrew the request");
         transport.Attempts.Should().Be(1, "cancellation stops retries even when the server signals a temporary failure");
+        // ReSharper restore AccessToDisposedClosure
     }
 }

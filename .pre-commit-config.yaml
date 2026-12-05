@@ -149,10 +149,10 @@ repos:
     hooks:
       - id: dotnet-build-test
         name: dotnet build + test (Release, analyzer findings are errors)
-        entry: make test
+        entry: make test jetbrains-inspection-test
         language: system
         pass_filenames: false
-        files: (\.(cs|csproj|slnx|props|targets|json)$|(^|/)\.editorconfig$)
+        files: (\.(cs|csproj|slnx|props|targets|json|DotSettings)$|(^|/)\.editorconfig$|^eng/scripts/inspectcode\.py$|^tests/test_inspectcode\.py$)
       - id: dotnet-analyzers-verify
         name: verify generated .NET analyzer rules
         entry: make analyzers-verify
