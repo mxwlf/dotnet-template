@@ -1,10 +1,7 @@
-using System.Net;
-
 using AwesomeAssertions;
-
 using Library.Example.Abstractions;
-
 using Microsoft.Extensions.DependencyInjection;
+using System.Net;
 
 namespace Library.Example.Tests.Unit;
 
@@ -13,6 +10,11 @@ namespace Library.Example.Tests.Unit;
 /// </summary>
 public class CatalogResilienceTests
 {
+    /// <summary>
+    /// Checks that a transient response is retried and a subsequent success is returned.
+    /// </summary>
+    /// <param name="transientStatus">The retryable HTTP status returned on the first attempt.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Theory]
     [InlineData(HttpStatusCode.ServiceUnavailable)]
     [InlineData(HttpStatusCode.TooManyRequests)]
@@ -31,6 +33,10 @@ public class CatalogResilienceTests
         transport.Attempts.Should().Be(2, "recovery ends the retry sequence");
     }
 
+    /// <summary>
+    /// Checks that repeated unavailability exhausts the retry budget.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Fact]
     public async Task GetPageCountAsync_WhenTheCatalogRemainsUnavailable_ThenStopsAfterTwoRetries()
     {
@@ -49,6 +55,13 @@ public class CatalogResilienceTests
         transport.Attempts.Should().Be(3, "two retries are permitted after the initial request");
     }
 
+    /// <summary>
+    /// Checks that only recoverable transport errors are retried.
+    /// </summary>
+    /// <param name="transportError">The transport error raised by each attempt.</param>
+    /// <param name="expectedFailure">The failure classification exposed to the caller.</param>
+    /// <param name="expectedAttempts">The expected number of requests.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Theory]
     [InlineData(HttpRequestError.ConnectionError, DocumentCatalogFailure.Unavailable, 3)]
     [InlineData(HttpRequestError.SecureConnectionError, DocumentCatalogFailure.Rejected, 1)]
@@ -69,6 +82,10 @@ public class CatalogResilienceTests
         transport.Attempts.Should().Be(expectedAttempts, "only recoverable transport failures should consume the retry budget");
     }
 
+    /// <summary>
+    /// Checks that caller cancellation stops the retry sequence.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Fact]
     public async Task GetPageCountAsync_WhenTheCallerCancelsAfterTheFirstRequest_ThenPropagatesCancellation()
     {

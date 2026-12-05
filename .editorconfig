@@ -24,8 +24,9 @@
 #                         restate those here. The other 38 ARE here, in their own section below,
 #                         because nothing else sets them and 11 ship disabled.
 #   * package analyzers   eng/analyzers/all-rules.globalconfig, generated, one explicit entry per
-#                         rule for all 1,065 of them — S, MA, RCS, VSTHRD, xUnit, NS, RS. Explicit
-#                         per rule because no bulk entry can switch on a rule its analyzer ships
+#                         rule for the general-purpose analyzers — S, MA, RCS, VSTHRD, xUnit, NS, RS.
+#                         StyleCop and Roslynator Formatting have selected rules below. Explicit
+#                         entries are needed because no bulk entry can switch on a rule its analyzer ships
 #                         disabled, and roughly a third of them are. Scoped to analyzers that
 #                         arrive as NuGet packages, whose versions are pinned; the SDK's own are
 #                         left out so the generated file does not depend on the floating SDK patch.
@@ -95,6 +96,45 @@ dotnet_analyzer_diagnostic.category-CodeQuality.severity = warning
 # ships with. `make analyzers-verify` is what notices the file is stale; this is the safety net for
 # the window before someone runs it.
 dotnet_analyzer_diagnostic.category-Roslynator.severity = warning
+
+# StyleCop checks documentation and using order. The remaining categories are disabled so adding this
+# analyzer does not silently impose a second, unrelated style guide on the template.
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.DocumentationRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.SpacingRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.ReadabilityRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.OrderingRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.NamingRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.MaintainabilityRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.LayoutRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.SpecialRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.AlternativeRules.severity = none
+
+# Require meaningful XML structure on all accessibility levels, including tests. Inherited
+# documentation is accepted for implementations and overrides; review still judges the prose.
+dotnet_diagnostic.SA1600.severity = warning
+dotnet_diagnostic.SA1601.severity = warning
+dotnet_diagnostic.SA1604.severity = warning
+dotnet_diagnostic.SA1605.severity = warning
+dotnet_diagnostic.SA1606.severity = warning
+dotnet_diagnostic.SA1607.severity = warning
+dotnet_diagnostic.SA1608.severity = warning
+dotnet_diagnostic.SA1611.severity = warning
+dotnet_diagnostic.SA1612.severity = warning
+dotnet_diagnostic.SA1613.severity = warning
+dotnet_diagnostic.SA1614.severity = warning
+dotnet_diagnostic.SA1615.severity = warning
+dotnet_diagnostic.SA1616.severity = warning
+dotnet_diagnostic.SA1617.severity = warning
+dotnet_diagnostic.SA1618.severity = warning
+dotnet_diagnostic.SA1619.severity = warning
+dotnet_diagnostic.SA1620.severity = warning
+dotnet_diagnostic.SA1621.severity = warning
+dotnet_diagnostic.SA1622.severity = warning
+dotnet_diagnostic.SA1625.severity = warning
+dotnet_diagnostic.SA1627.severity = warning
+dotnet_diagnostic.SA1629.severity = warning
+dotnet_diagnostic.SA1648.severity = warning
+dotnet_diagnostic.SA1651.severity = warning
 
 # ----------------------------------------------------------------------------------------------
 # The exceptions, each with the reason it is an exception
@@ -167,15 +207,13 @@ dotnet_style_qualification_for_property = false
 dotnet_style_qualification_for_method = false
 dotnet_style_qualification_for_event = false
 
-# `using` directives: outside the namespace, System first, groups separated by a blank line.
-#
-# Group separation was previously left unset because the two existing files disagreed about it, and
-# IDE0055 enforces whichever value is set. Roslynator's RCS0015 forces the question — it reports
-# ROS0003 until `roslynator_blank_line_between_using_directives` is answered — so the repository now
-# answers it once, here and above, and the source was brought into line with it.
+# Keep using directives outside the namespace, in one alphabetically ordered block.
+# IDE import sorting uses the two settings below; SA1210 and RCS0015 enforce them in builds.
 csharp_using_directive_placement = outside_namespace
-dotnet_sort_system_directives_first = true
-dotnet_separate_import_directive_groups = true
+dotnet_sort_system_directives_first = false
+dotnet_separate_import_directive_groups = false
+dotnet_diagnostic.SA1210.severity = warning
+dotnet_diagnostic.RCS0015.severity = warning
 
 # Prefer modern language features where they make intent clear, including property patterns and
 # `nameof` in argument exceptions.
@@ -366,10 +404,8 @@ roslynator_trailing_comma_style = include_when_multiline
 roslynator_tab_length = 4
 roslynator_max_line_length = 200
 
-# `using` groups separated by a blank line, which is what the test file already does and what this
-# repository now does everywhere; `dotnet_separate_import_directive_groups` below says the same to
-# IDE0055, and the source was brought into line rather than the rule bent around it.
-roslynator_blank_line_between_using_directives = separate_groups
+# Keep all using directives adjacent.
+roslynator_blank_line_between_using_directives = never
 
 # Style. `var` throughout and a collection expression where one fits, matching the
 # `csharp_style_var_*` settings below; the type is named only where inference cannot see it.
@@ -394,7 +430,7 @@ roslynator_doc_comment_summary_style = multi_line
 # ----------------------------------------------------------------------------------------------
 # Relaxations forced by the all-rules default
 #
-# With every rule of every analyzer switched on by eng/analyzers/all-rules.globalconfig, the rules
+# With every general-purpose analyzer rule switched on by eng/analyzers/all-rules.globalconfig, the rules
 # below are the ones that are wrong for THIS repository rather than wrong in general. Each is off
 # with the reason, and each will survive the next regeneration of that file because .editorconfig
 # wins over a global config.

@@ -1,7 +1,8 @@
 #:property PublishAot=false
 #:package Microsoft.CodeAnalysis.CSharp@5.0.0
 // Regenerates eng/analyzers/all-rules.globalconfig: one explicit entry per rule, for every
-// analyzer every project in this repository loads.
+// general-purpose analyzer every project in this repository loads. StyleCop and Roslynator
+// Formatting are scoped to selected rules in .editorconfig instead.
 //
 // WHY A GENERATED FILE RATHER THAN A BULK SEVERITY ENTRY
 // -----------------------------------------------------
@@ -16,12 +17,12 @@
 // Usage, from the repository root:
 //     dotnet run eng/analyzers/sync-rules.cs             # rewrite the globalconfig
 //     dotnet run eng/analyzers/sync-rules.cs --check     # fail if it is stale (for CI)
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.Diagnostics;
 using System.Diagnostics;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.Diagnostics;
 
 var repoRoot = FindRepoRoot();
 var output = Path.Combine(repoRoot, "eng", "analyzers", "all-rules.globalconfig");
@@ -65,6 +66,11 @@ var skipped = new List<string>();
 
 foreach (var path in assemblies)
 {
+    // These packages are included for selected rules, rather than every rule they contain.
+    var name = Path.GetFileName(path);
+    if (name.StartsWith("StyleCop.Analyzers", StringComparison.OrdinalIgnoreCase) ||
+        name.StartsWith("Roslynator.Formatting.Analyzers", StringComparison.OrdinalIgnoreCase)) continue;
+
     Assembly assembly;
     try { assembly = Assembly.LoadFrom(path); }
     catch { skipped.Add(Path.GetFileName(path)); continue; }
