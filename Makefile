@@ -139,9 +139,9 @@ check-dotnet: ## Verify an installed .NET SDK satisfies the version pinned in gl
 # commit. Acceptance starts with the same checks and can grow independently.
 # The foundation exercises candidate creation with its example package.
 check: export RestoreLockedMode := true
-check: lint make-contract-test security-exceptions-check branch-reconciliation-test release-bundle-test analyzers-verify coverage ## Run read-only checks, tests, and coverage
+check: lint make-contract-test security-exceptions-check branch-reconciliation-test release-bundle-test analyzers-verify xml-documentation-test coverage ## Run read-only checks, tests, and coverage
 
-ci: make-contract-test security-exceptions-check branch-reconciliation-test pre-commit release-bundle-test build analyzers-verify test coverage ## Run the foundation CI checks (what pipelines invoke)
+ci: make-contract-test security-exceptions-check branch-reconciliation-test pre-commit release-bundle-test build analyzers-verify xml-documentation-test test coverage ## Run the foundation CI checks (what pipelines invoke)
 
 # Validate exception metadata even when dependency review is unavailable.
 .PHONY: security-exceptions-check
@@ -228,7 +228,7 @@ analyzers-verify: check-dotnet ## Fail if eng/analyzers/all-rules.globalconfig i
 
 # CI runs build, test and analyzer verification directly after lint. Keep the
 # corresponding pre-commit hooks enabled for local commits and skip them here.
-LINT_SKIP_HOOKS := dotnet-build-test,dotnet-analyzers-verify
+LINT_SKIP_HOOKS := dotnet-build-test,dotnet-analyzers-verify,dotnet-xml-documentation-test
 
 lint: venv ## Run read-only repository hooks
 	SKIP=$(LINT_SKIP_HOOKS),sync-pre-commit-deps,trailing-whitespace,end-of-file-fixer,fix-byte-order-marker,mixed-line-ending $(PRE_COMMIT) run --all-files --show-diff-on-failure
@@ -316,6 +316,10 @@ prune-stale-output: ## Remove $(ARTIFACTS_DIR) output for projects that no longe
 
 make-contract-test: check-python ## Test cleanup boundaries and suite selection
 	$(PYTHON) -m unittest discover -s tests -p test_make_contract.py
+
+.PHONY: xml-documentation-test
+xml-documentation-test: check-python check-dotnet ## Verify XML documentation rules through a Release build
+	$(PYTHON) -m unittest discover -s tests -p test_xml_documentation.py
 
 restore: check-dotnet ## Restore solution dependencies
 	dotnet restore "$(SOLUTION)"

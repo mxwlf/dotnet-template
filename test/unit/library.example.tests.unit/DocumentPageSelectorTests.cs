@@ -1,7 +1,5 @@
 using AwesomeAssertions;
-
 using Library.Example.Abstractions;
-
 using NSubstitute;
 
 namespace Library.Example.Tests.Unit;
@@ -11,6 +9,10 @@ namespace Library.Example.Tests.Unit;
 /// </summary>
 public class DocumentPageSelectorTests
 {
+    /// <summary>
+    /// Checks that a requested page within the catalog count is selected.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Fact]
     public async Task SelectAsync_WhenTheCatalogReportsEightPages_ThenSelectsPageEight()
     {
@@ -27,6 +29,10 @@ public class DocumentPageSelectorTests
         pages.Should().Equal([8], "the requested page exists in the catalog's edition of the manual");
     }
 
+    /// <summary>
+    /// Checks that a requested page beyond the catalog count is rejected.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Fact]
     public async Task SelectAsync_WhenTheCatalogReportsSevenPages_ThenRejectsPageEight()
     {

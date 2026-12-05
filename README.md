@@ -81,6 +81,17 @@ uploads the raw reports; Azure DevOps displays them in its test and coverage
 views. Packaging and SBOM generation are optional targets, not foundation CI
 requirements.
 
+C# `using` directives go outside the file-scoped namespace, in one alphabetically
+ordered block with no special priority for `System`. Release builds check both
+ordering and spacing.
+
+All classes and methods, including private and internal declarations and test code,
+require XML documentation. Document parameters and return values and use
+`<inheritdoc />` when a base member or interface supplies the documentation.
+Release builds enforce comment presence and basic structure; reviewers must still
+check that comments accurately explain the code. Generated code is excluded.
+`make xml-documentation-test` verifies the rule against a small Release build.
+
 When a dependency or project change affects analyzer rules, run
 `make analyzers-sync` and commit the generated configuration with the change.
 The pre-commit hook verifies the staged configuration when analyzer inputs

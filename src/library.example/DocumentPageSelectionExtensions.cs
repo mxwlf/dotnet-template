@@ -1,8 +1,6 @@
 using Library.Example.Abstractions;
-
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http.Resilience;
-
 using Polly;
 
 namespace Library.Example;
@@ -52,6 +50,11 @@ public static class DocumentPageSelectionExtensions
         return builder;
     }
 
+    /// <summary>
+    /// Determines whether an HTTP outcome should be retried.
+    /// </summary>
+    /// <param name="outcome">The response or exception produced by the HTTP request.</param>
+    /// <returns>Whether the outcome represents a temporary failure.</returns>
     private static bool IsTransient(in Outcome<HttpResponseMessage> outcome)
     {
         return outcome.Exception is HttpRequestException ex

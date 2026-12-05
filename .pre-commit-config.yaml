@@ -152,10 +152,16 @@ repos:
         entry: make test
         language: system
         pass_filenames: false
-        files: \.(cs|csproj|slnx|props|targets|json)$
+        files: (\.(cs|csproj|slnx|props|targets|json)$|(^|/)\.editorconfig$)
       - id: dotnet-analyzers-verify
         name: verify generated .NET analyzer rules
         entry: make analyzers-verify
         language: system
         pass_filenames: false
         files: '(\.(csproj|slnx|sln|props|targets)$|(^|/)(packages\.lock\.json|global\.json)$|^eng/analyzers/(sync-rules\.cs|all-rules\.globalconfig)$)'
+      - id: dotnet-xml-documentation-test
+        name: verify XML documentation rules
+        entry: make xml-documentation-test
+        language: system
+        pass_filenames: false
+        files: '(^|/)(\.editorconfig|stylecop\.json|Directory\.Build\.(props|targets)|Directory\.Packages\.props|packages\.lock\.json)$|^tests/test_xml_documentation\.py$'

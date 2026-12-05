@@ -133,13 +133,15 @@
        lists are unioned. There is no way to un-ban, so anything added here is added everywhere. -->
   <ItemGroup>
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)stylecop.json" />
     <!-- Thresholds for the CA code-metrics rules. Those four ship disabled and are switched on in
          .editorconfig; this is where their numbers come from. The file has to be named exactly
          CodeMetricsConfig.txt for the analyzer to find it, whatever directory it sits in. -->
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)eng/analyzers/CodeMetricsConfig.txt" />
   </ItemGroup>
 
-  <!-- Every rule of every analyzer that arrives as a NuGet package, on, as a warning.
+  <!-- Every rule of each general-purpose analyzer that arrives as a NuGet package, on, as a warning.
+       StyleCop and Roslynator Formatting use selected rules in .editorconfig instead.
        $(AnalysisMode) does this for CA and the category-Style entry in .editorconfig does it for
        IDE, but neither reaches the third-party analyzers, and no bulk entry can:
        `dotnet_analyzer_diagnostic.severity` and its per-category form only re-rank rules that are
@@ -147,7 +149,7 @@
        probe, and corroborated by the SDK itself implementing <AnalysisMode>All</AnalysisMode> as
        281 explicit CA entries rather than one line.
 
-       So the strict default is reached by naming all 1,065 of them, which is a generated file:
+       So the strict default is reached by naming them in a generated file:
            make analyzers-sync
 
        It covers package analyzers only, on purpose. Their versions are pinned by
@@ -172,6 +174,8 @@
     <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" PrivateAssets="all" />
     <PackageReference Include="Nerdbank.GitVersioning" PrivateAssets="all" />
     <PackageReference Include="Roslynator.Analyzers" PrivateAssets="all" />
+    <PackageReference Include="Roslynator.Formatting.Analyzers" PrivateAssets="all" />
+    <PackageReference Include="StyleCop.Analyzers" PrivateAssets="all" />
     <PackageReference Include="SonarAnalyzer.CSharp" PrivateAssets="all" />
   </ItemGroup>
 </Project>

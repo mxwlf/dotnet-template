@@ -1,7 +1,5 @@
 using Library.Example.Abstractions;
-
 using Microsoft.Extensions.DependencyInjection;
-
 using Xunit;
 
 namespace Library.Example.Tests.Integration;
@@ -20,6 +18,7 @@ public sealed class GitHubCatalogTests
     /// <summary>
     /// Overlapping ranges include the last page exactly once.
     /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Fact(Skip = AwaitingPublication)]
     public async Task SelectAsync_WhenDocumentHasEightPages_ThenIncludesPageEight()
     {
@@ -34,6 +33,7 @@ public sealed class GitHubCatalogTests
     /// <summary>
     /// The catalog count determines the upper bound of the selection.
     /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Fact(Skip = AwaitingPublication)]
     public async Task SelectAsync_WhenDocumentHasSevenPages_ThenRejectsPageEight()
     {
@@ -50,6 +50,7 @@ public sealed class GitHubCatalogTests
     /// <param name="scenario">The scenario directory to use as the HTTP base address.</param>
     /// <param name="documentId">The catalog entry to request.</param>
     /// <param name="expectedFailure">The failure visible to the caller.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Theory(Skip = AwaitingPublication)]
     [InlineData("missing-page-count", "document", DocumentCatalogFailure.InvalidResponse)]
     [InlineData("wrong-page-count-type", "document", DocumentCatalogFailure.InvalidResponse)]
@@ -68,6 +69,11 @@ public sealed class GitHubCatalogTests
         Assert.False(error.IsTransient);
     }
 
+    /// <summary>
+    /// Creates services configured to read a published fixture directory.
+    /// </summary>
+    /// <param name="scenario">The fixture directory under the catalog root.</param>
+    /// <returns>The service provider containing the document selector.</returns>
     private static ServiceProvider Compose(string scenario)
     {
         var services = new ServiceCollection();

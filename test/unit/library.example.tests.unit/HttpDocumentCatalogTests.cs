@@ -1,10 +1,7 @@
-using System.Net;
-
 using AwesomeAssertions;
-
 using Library.Example.Abstractions;
-
 using Microsoft.Extensions.DependencyInjection;
+using System.Net;
 
 namespace Library.Example.Tests.Unit;
 
@@ -13,6 +10,10 @@ namespace Library.Example.Tests.Unit;
 /// </summary>
 public class HttpDocumentCatalogTests
 {
+    /// <summary>
+    /// Checks that the configured directory supplies document metadata.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Fact]
     public async Task GetPageCountAsync_WhenMetadataExists_ThenReadsTheJsonFileUnderTheConfiguredDirectory()
     {
@@ -31,6 +32,12 @@ public class HttpDocumentCatalogTests
         transport.Attempts.Should().Be(1, "the first request succeeded");
     }
 
+    /// <summary>
+    /// Checks that non-retryable HTTP responses retain their distinct failure classifications.
+    /// </summary>
+    /// <param name="statusCode">The status returned by the catalog.</param>
+    /// <param name="expectedFailure">The failure classification exposed to the caller.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Theory]
     [InlineData(HttpStatusCode.NotFound, DocumentCatalogFailure.NotFound)]
     [InlineData(HttpStatusCode.Forbidden, DocumentCatalogFailure.Rejected)]
@@ -52,6 +59,11 @@ public class HttpDocumentCatalogTests
         transport.Attempts.Should().Be(1, "the client should surface this response immediately");
     }
 
+    /// <summary>
+    /// Checks that malformed or unusable metadata is reported as an invalid response.
+    /// </summary>
+    /// <param name="json">The metadata response to evaluate.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Theory]
     [InlineData("{")]
     [InlineData("{}")]
@@ -77,6 +89,10 @@ public class HttpDocumentCatalogTests
         transport.Attempts.Should().Be(1, "invalid metadata needs correction by the publisher");
     }
 
+    /// <summary>
+    /// Checks that an oversized metadata response is rejected without retrying.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Fact]
     public async Task GetPageCountAsync_WhenMetadataExceedsTheResponseLimit_ThenRejectsTheOversizedFile()
     {
@@ -95,6 +111,10 @@ public class HttpDocumentCatalogTests
         transport.Attempts.Should().Be(1, "the payload would still exceed the limit on a retry");
     }
 
+    /// <summary>
+    /// Checks that an invalid document identifier is rejected before sending a request.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Fact]
     public async Task GetPageCountAsync_WhenTheIdentifierEscapesTheDirectory_ThenRejectsItBeforeSending()
     {
