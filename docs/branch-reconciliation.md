@@ -8,10 +8,11 @@ need `develop` and `main`, leave **Include all branches** unchecked. [GitHub's t
 
 ## Initialize the repository before making commits
 
-Clone the generated repository and run `make init` from its root. Initialization runs
-`make reconcile-branches` first. After reconciliation succeeds, `make setup` creates or
-refreshes `.venv`, configures Git to use the committed hooks, and installs the
-hook environments. A reconciliation error stops initialization before those local steps.
+Clone the generated repository and run `make setup` from its root. It installs the
+local tooling and hooks, reconciles branches on a GitHub.com `origin`, and then
+applies the rulesets if `gh` has repository admin access. A reconciliation error
+stops setup before ruleset application. Use `make init` to reconcile branches on
+a non-GitHub `origin`, or `make setup-local` to configure only the checkout.
 
 Run `make reconcile-branches` to repeat just the branch step. The target calls
 [`eng/scripts/reconcile_branches.py`](../eng/scripts/reconcile_branches.py), which you
@@ -56,7 +57,7 @@ branch still points to a root commit. It compares every local branch tip and
 the current checkout, including a detached `HEAD`, with those fetched tips.
 If it finds extra commits, the error names the affected refs and commit IDs.
 Keep those commits and reconcile the branches manually. After both branches
-share history, `make init` can continue through its usual local steps.
+share history, setup can continue to the ruleset step.
 
 The script checks Git history. An amended or replaced root commit still looks
 like an initial commit, so run initialization before amending any generated commits.

@@ -1,5 +1,20 @@
 # .NET foundation template
 
+## Requirements
+
+- **Git**, **GNU Make**, and a POSIX shell (on Windows, use Git Bash or WSL).
+- **Python 3.10 or later** with `venv` and pip support. Setup uses `python3` by
+  default. Check it with `make check-python`, or run `make setup PYTHON=python3.12`
+  to select another installed interpreter.
+- **.NET SDK** satisfying [`global.json`](global.json) for building and testing.
+- **Network access** for the initial clone, hook installation, and .NET restore.
+  This includes access to the Git remote, PyPI, GitHub hook repositories, Node.js,
+  npm, Go, and NuGet dependency sources or approved mirrors.
+- **GitHub CLI (`gh`)** with repository admin access if setup should apply
+  rulesets to a GitHub.com `origin`.
+
+## Getting started
+
 This repository is the shared .NET layer built on the Git template. It supplies
 Git hooks, a pinned SDK and tools, analyzers, build and test conventions, and a
 small release-bundle contract. It is a foundation for future NuGet library,
@@ -10,23 +25,24 @@ selects pages using a remote document catalog. The example can be
 packed locally, but this repository has no active publishing workflow. A
 specialized template decides what to build and where to distribute it.
 
-## Getting started
-
-Install Git, GNU make, Python 3.10 or later, and an SDK satisfying
-[`global.json`](global.json). Clone the repository GitHub generated from the
-template. From the clone's root, run initialization before making commits or applying
-branch protection.
+Clone the repository GitHub generated from the template and run these commands
+from its root before making additional commits.
 
 ```sh
-make init
+make setup
 make ci
 ```
 
-`make init` first runs `make reconcile-branches` to establish shared history
-for `main` and `develop` on `origin`. It then runs `make setup`, which installs the pinned pre-commit
-tool in a repository-local `.venv` and configures the Git hooks. See
-[branch reconciliation](docs/branch-reconciliation.md) for both GitHub template
-options, the preflight checks, and what to do if initialization stops. Run `make setup` by itself to configure a subsequent worktree locally.
+`make setup` installs the pinned pre-commit tool in `.venv`, installs the hook
+environments, and then activates the Git hooks. For a GitHub.com `origin`, it
+reconciles `main` and `develop` before applying rulesets to that repository.
+Setup reports when it skips rulesets because `gh` is unavailable or lacks admin
+access. A reconciliation error stops setup before ruleset application. See
+[branch reconciliation](docs/branch-reconciliation.md) for the safeguards.
+
+For a checkout with no GitHub.com `origin`, `make setup` only configures local
+tooling. Use `make setup-local` when you want that behavior explicitly, or
+`make init` to also reconcile branches on a non-GitHub `origin`.
 
 `make reconcile-branches` runs just the branch step. Use
 `make branch-reconciliation-test` to exercise the script with temporary local
@@ -112,9 +128,9 @@ configure the package identity and the scope of each deliverable.
 
 The committed [`protect-main` ruleset](.github/rulesets/protect-main.json)
 and [`develop-protection` ruleset](.github/rulesets/develop-protection.json)
-require the `ci` job on their respective branches. Confirm both branches exist
-and PR checks report before applying either ruleset. They are not applied
-automatically; a future promotion process needs explicitly configured authority
+require the `ci` job on their respective branches. For a GitHub.com `origin`,
+setup applies the rulesets after reconciling both branches when `gh` has admin
+access. A future promotion process needs explicitly configured authority
 to advance `main`. See the [ruleset guide](.github/rulesets/README.md) for
 setup, admin bypass, merge method, and portability details. A project adding
 required security checks must ensure they are configured and run on every

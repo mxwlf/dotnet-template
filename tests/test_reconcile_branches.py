@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -156,6 +157,127 @@ class ReconcileBranchesTests(unittest.TestCase):
     def test_skips_a_local_repository_without_origin(self):
         self.git('init', self.clone)
         self.assertIn('has no origin remote', self.assert_success())
+
+    def setup_checkout(self, origin_url=None, admin='true', authenticated=True, target='setup'):
+        # Give real Git a local transport and replace only the URL shown to setup.
+        bin_dir = self.directory / 'bin'
+        bin_dir.mkdir()
+        self.env.update(
+            GIT_REAL=Path(shutil.which('git')).as_posix(),
+            PATH=f'{bin_dir}{os.pathsep}{self.env["PATH"]}',
+            TEST_ADMIN=admin,
+            TEST_AUTHENTICATED=str(int(authenticated)),
+        )
+        if origin_url is not None:
+            self.env['TEST_ORIGIN_URL'] = origin_url
+        (bin_dir / 'git').write_text('''#!/bin/sh
+if [ "$*" = 'remote get-url origin' ] && [ -n "${TEST_ORIGIN_URL:-}" ]; then
+    printf '%s\\n' "$TEST_ORIGIN_URL"
+else
+    exec "$GIT_REAL" "$@"
+fi
+''', encoding='utf-8')
+        (bin_dir / 'gh').write_text('''#!/bin/sh
+set -eu
+test "$GH_HOST" = github.com
+case "$*" in
+    'auth status --hostname github.com') test "$TEST_AUTHENTICATED" = 1 ;;
+    'api repos/example/demo --jq .permissions.admin // false') printf '%s\\n' "$TEST_ADMIN" ;;
+    'api repos/example/demo/rulesets --jq '*) ;;
+    'api --method POST repos/example/demo/rulesets --input -')
+        test "$(git rev-parse origin/main)" = "$(git rev-parse origin/develop)"
+        cat >> github-writes
+        ;;
+    'api --method PATCH repos/example/demo -F delete_branch_on_merge=true')
+        printf '%s\\n' true > github-auto-delete
+        ;;
+    *) exit 1 ;;
+esac
+''', encoding='utf-8')
+        for executable in bin_dir.iterdir():
+            executable.chmod(0o755)
+        shutil.copytree(ROOT / 'eng/scripts', self.clone / 'eng/scripts')
+        shutil.copytree(ROOT / '.github/rulesets', self.clone / '.github/rulesets')
+        overrides = self.clone / '.github/rulesets/repositories'
+        (overrides / 'example').mkdir()
+        (overrides / 'mxwlf/dotnet-template').rename(overrides / 'example/demo')
+        shutil.copyfile(ROOT / 'Makefile', self.clone / 'Makefile')
+        shutil.copyfile(ROOT / 'requirements-dev.txt', self.clone / 'requirements-dev.txt')
+        (self.clone / 'venv-stamp').touch()
+        return subprocess.run(
+            ['make', target, 'VENV_STAMP=venv-stamp',
+             'PRE_COMMIT=true', f'PYTHON={sys.executable}', 'REPO=wrong/repo',
+             'RULESET=missing', 'GH_HOST=example.org'],
+            cwd=self.clone, env=self.env, capture_output=True, text=True, timeout=30,
+        )
+
+    def test_setup_reconciles_github_origin_before_applying_its_rulesets(self):
+        self.seed_origin(include_all=True)
+        result = self.setup_checkout('git@github.com:example/demo.git')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.git('rev-parse', 'main', cwd=self.remote),
+                         self.git('rev-parse', 'develop', cwd=self.remote))
+        writes = (self.clone / 'github-writes').read_text(encoding='utf-8')
+        self.assertIn('"protect-main"', writes)
+        self.assertIn('"CodeQL"', writes)
+        self.assertIn('"nuget-audit"', writes)
+        self.assertIn('"develop-protection"', writes)
+        self.assertEqual((self.clone / 'github-auto-delete').read_text(encoding='utf-8').strip(), 'true')
+
+    def test_setup_skips_rulesets_without_admin_access(self):
+        self.seed_origin()
+        result = self.setup_checkout('https://github.com/example/demo.git', admin='false')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('Skipping rulesets', result.stdout)
+        self.assertFalse((self.clone / 'github-writes').exists())
+
+    def test_setup_skips_rulesets_without_github_login(self):
+        self.seed_origin()
+        result = self.setup_checkout('ssh://git@ssh.github.com:443/example/demo', authenticated=False)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('Skipping rulesets', result.stdout)
+        self.assertIn('sign in to GitHub.com', result.stdout)
+        self.assertFalse((self.clone / 'github-writes').exists())
+
+    def test_setup_does_not_apply_rulesets_if_reconciliation_fails(self):
+        self.seed_origin()
+        self.git('commit', '--allow-empty', '-m', 'Local work', cwd=self.clone)
+        result = self.setup_checkout('ssh://git@github.com/example/demo.git')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Additional commits', result.stderr)
+        self.assertFalse((self.clone / 'github-writes').exists())
+
+    def test_setup_ignores_non_github_origin(self):
+        self.seed_origin()
+        before = self.remote_heads()
+        result = self.setup_checkout('https://github.com.example.org/example/demo.git')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.remote_heads(), before)
+        self.assertFalse((self.clone / 'github-writes').exists())
+
+    def test_setup_ignores_other_remotes_when_origin_is_missing(self):
+        self.git('init', self.clone)
+        self.git('remote', 'add', 'upstream', 'https://github.com/example/demo.git', cwd=self.clone)
+        result = self.setup_checkout()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.git('config', '--local', '--get', 'include.path', cwd=self.clone),
+                         '../.gitconfig')
+        self.assertFalse((self.clone / 'github-writes').exists())
+
+    def test_setup_local_leaves_github_origin_untouched(self):
+        self.seed_origin()
+        before = self.remote_heads()
+        result = self.setup_checkout('https://github.com/example/demo.git', target='setup-local')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.remote_heads(), before)
+        self.assertFalse((self.clone / 'github-writes').exists())
+
+    def test_init_still_reconciles_a_non_github_origin(self):
+        self.seed_origin()
+        result = self.setup_checkout(target='init')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.git('rev-parse', 'main', cwd=self.remote),
+                         self.git('rev-parse', 'develop', cwd=self.remote))
 
 
 if __name__ == '__main__':
