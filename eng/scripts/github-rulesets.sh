@@ -11,6 +11,7 @@
 #   diff    report drift between the committed files and the live rulesets,
 #           and between delete_branch_on_merge and true
 #           (exits non-zero when they differ)
+#   origin-repo  print the GitHub.com repository for origin, if there is one
 #
 # WHY APPLY ALSO OWNS delete_branch_on_merge: a merged head branch that is left
 # behind still accepts pull requests, and one merged into it lands nowhere;
@@ -53,6 +54,22 @@ PYTHON="${PYTHON:-python3}"
 die() {
 	printf 'Error: %s\n' "$*" >&2
 	exit 1
+}
+
+origin_repo() {
+	url="$(git remote get-url origin 2>/dev/null)" || return 0
+	case "$url" in
+		git@github.com:*) repo="${url#*:}" ;;
+		https://github.com/*|https://github.com:443/*|ssh://git@github.com/*|ssh://git@github.com:22/*|ssh://git@ssh.github.com:443/*)
+			repo="${url#*://}"
+			repo="${repo#*/}"
+			;;
+		*) return 0 ;;
+	esac
+	repo="${repo%/}"
+	repo="${repo%.git}"
+	case "$repo" in */.|*/..|*[!A-Za-z0-9_./-]*) return 0 ;; esac
+	printf '%s\n' "$repo" | LC_ALL=C grep -Ex '[A-Za-z0-9-]+/[A-Za-z0-9_.-]+' || :
 }
 
 # Server-assigned and repo-specific fields are dropped so committed files hold
@@ -234,7 +251,24 @@ cmd_diff() {
 		|| die "committed rulesets do not match $repo. Reconcile with: make rulesets-apply (push the repo's version) or make rulesets-export (pull GitHub's)."
 }
 
-require_gh
+case "${1:-}" in
+	origin-repo) origin_repo; exit 0 ;;
+esac
+
+if [ "${1:-}" = apply ] && [ "${RULESETS_FROM_SETUP:-}" = 1 ]; then
+	if ! gh auth status --hostname github.com > /dev/null 2>&1; then
+		printf '%s\n' 'Skipping rulesets. Install gh if needed, sign in to GitHub.com, and rerun make setup.'
+		exit 0
+	fi
+	admin="$(gh api "repos/$REPO" --jq '.permissions.admin // false')" \
+		|| die "could not check administrative access to $REPO."
+	if [ "$admin" != true ]; then
+		printf 'Skipping rulesets. Applying them requires admin access to %s.\n' "$REPO"
+		exit 0
+	fi
+else
+	require_gh
+fi
 
 TMP="$(mktemp -d)"
 # shellcheck disable=SC2064 # expand $TMP now, not when the trap fires.
