@@ -41,8 +41,8 @@ access. A reconciliation error stops setup before ruleset application. See
 [branch reconciliation](docs/branch-reconciliation.md) for the safeguards.
 
 For a checkout with no GitHub.com `origin`, `make setup` only configures local
-tooling. Use `make setup-local` when you want that behavior explicitly, or
-`make init` to also reconcile branches on a non-GitHub `origin`.
+tooling. `make init` is an alias for `make setup`. Use `make setup-local` to
+configure only the checkout regardless of the remote.
 
 `make reconcile-branches` runs just the branch step. Use
 `make branch-reconciliation-test` to exercise the script with temporary local

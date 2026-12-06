@@ -224,6 +224,37 @@ esac
         self.assertIn('"develop-protection"', writes)
         self.assertEqual((self.clone / 'github-auto-delete').read_text(encoding='utf-8').strip(), 'true')
 
+    def push_dependabot_branch(self):
+        branch = 'dependabot/github_actions/routine-a5963559a0'
+        self.git('commit', '--allow-empty', '-m', 'Update an action', cwd=self.seed)
+        self.git('push', self.remote, f'HEAD:refs/heads/{branch}', cwd=self.seed)
+        return branch
+
+    def check_fresh_template_with_dependabot_branch(self, target):
+        self.seed_origin()
+        branch = self.push_dependabot_branch()
+        bot_tip = self.git('rev-parse', branch, cwd=self.remote)
+
+        result = self.setup_checkout('https://github.com/example/demo.git', target=target)
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.git('rev-parse', 'main', cwd=self.remote),
+                         self.git('rev-parse', 'develop', cwd=self.remote))
+        self.assertEqual(self.git('rev-parse', branch, cwd=self.remote), bot_tip)
+
+    def test_init_creates_main_when_dependabot_has_opened_a_pr(self):
+        self.check_fresh_template_with_dependabot_branch('init')
+        self.assertTrue((self.clone / 'github-writes').exists())
+
+    def test_setup_creates_main_when_dependabot_has_opened_a_pr(self):
+        self.check_fresh_template_with_dependabot_branch('setup')
+        self.assertTrue((self.clone / 'github-writes').exists())
+
+    def test_dependabot_branch_does_not_relax_checks_for_replacing_main(self):
+        self.seed_origin(include_all=True)
+        branch = self.push_dependabot_branch()
+        self.assert_stops(f'origin/{branch} (')
+
     def test_setup_skips_rulesets_without_admin_access(self):
         self.seed_origin()
         result = self.setup_checkout('https://github.com/example/demo.git', admin='false')
@@ -272,12 +303,13 @@ esac
         self.assertEqual(self.remote_heads(), before)
         self.assertFalse((self.clone / 'github-writes').exists())
 
-    def test_init_still_reconciles_a_non_github_origin(self):
+    def test_init_leaves_non_github_origin_untouched(self):
         self.seed_origin()
+        before = self.remote_heads()
         result = self.setup_checkout(target='init')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(self.git('rev-parse', 'main', cwd=self.remote),
-                         self.git('rev-parse', 'develop', cwd=self.remote))
+        self.assertEqual(self.remote_heads(), before)
+        self.assertFalse((self.clone / 'github-writes').exists())
 
 
 if __name__ == '__main__':

@@ -6,7 +6,7 @@
 # Usage:
 #   make            # same as `make build`
 #   make help       # list available targets
-#   make init       # set up the checkout and reconcile any origin
+#   make init       # alias for setup
 #   make setup      # set up the checkout and configure a GitHub origin
 #   make setup-local # install tooling and activate hooks without configuring origin
 #   make reconcile-branches  # reconcile main and develop on origin
@@ -73,15 +73,12 @@ RULESETS := ./eng/scripts/github-rulesets.sh
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-init: setup-local ## Set up the checkout and reconcile any origin
-setup: setup-local ## Set up the checkout and configure a GitHub origin
+init: setup ## Alias for setup
 
-init setup:
+setup: setup-local ## Set up the checkout and configure a GitHub origin
 	@repo="$$($(RULESETS) origin-repo)" || exit $$?; \
-	if [ -n "$$repo" ] || [ '$@' = init ]; then \
-		$(MAKE) --no-print-directory reconcile-branches || exit $$?; \
-	fi; \
 	if [ -n "$$repo" ]; then \
+		$(MAKE) --no-print-directory reconcile-branches && \
 		$(MAKE) --no-print-directory rulesets-apply GH_HOST=github.com REPO="$$repo" RULESET= RULESETS_FROM_SETUP=1; \
 	fi
 
