@@ -41,7 +41,7 @@ def branch_tips(prefix):
     return tips
 
 
-def check_initial_history(remote):
+def check_initial_history(remote, new_branch_base):
     if git('rev-parse', '--is-shallow-repository').stdout.strip() == 'true':
         raise ReconciliationError(
             'A shallow clone cannot prove this is initial history. '
@@ -51,8 +51,14 @@ def check_initial_history(remote):
     additional = []
     for name, commit in remote.items():
         history = git('rev-list', '--max-count=1', '--parents', commit).stdout.split()
-        if len(history) != 1:
-            additional.append(f'origin/{name} ({commit[:12]}) has commits after its initial commit')
+        if len(history) == 1:
+            continue
+        # Dependabot can open a PR before setup creates the second branch.
+        if new_branch_base and name.startswith('dependabot/') and git(
+            'merge-base', '--is-ancestor', new_branch_base, commit, allowed=(0, 1),
+        ).returncode == 0:
+            continue
+        additional.append(f'origin/{name} ({commit[:12]}) has commits after its initial commit')
 
     remote_tips = set(remote.values())
     local = branch_tips('refs/heads/')
@@ -66,7 +72,7 @@ def check_initial_history(remote):
         raise ReconciliationError(
             f'Additional commits or unexpected history found:\n  {details}\n'
             'Automatic reconciliation requires the original template commits. '
-            'Keep your work and reconcile the branches manually before retrying make init.'
+            'Keep your work and reconcile the branches manually before retrying make reconcile-branches.'
         )
 
 
@@ -84,7 +90,7 @@ def reconcile():
     if not main and not develop:
         raise ReconciliationError('origin has neither main nor develop. Publish an initial branch and retry.')
 
-    check_initial_history(remote)
+    check_initial_history(remote, new_branch_base=None if main and develop else main or develop)
     fetch_url = git('remote', 'get-url', 'origin').stdout.strip()
     push_urls = git('remote', 'get-url', '--push', '--all', 'origin').stdout.splitlines()
     if push_urls != [fetch_url]:

@@ -11,8 +11,9 @@ need `develop` and `main`, leave **Include all branches** unchecked. [GitHub's t
 Clone the generated repository and run `make setup` from its root. It installs the
 local tooling and hooks, reconciles branches on a GitHub.com `origin`, and then
 applies the rulesets if `gh` has repository admin access. A reconciliation error
-stops setup before ruleset application. Use `make init` to reconcile branches on
-a non-GitHub `origin`, or `make setup-local` to configure only the checkout.
+stops setup before ruleset application. `make init` is an alias for
+`make setup`. Use `make setup-local` to configure only the checkout. For a
+non-GitHub origin, run `make reconcile-branches` explicitly.
 
 Run `make reconcile-branches` to repeat just the branch step. The target calls
 [`eng/scripts/reconcile_branches.py`](../eng/scripts/reconcile_branches.py), which you
@@ -34,8 +35,8 @@ clone. It uses the actual remote branches to decide what to do.
 
 | Fetched branches | Result |
 | --- | --- |
-| Only `develop` exists | Create `main` at the same commit. |
-| Only `main` exists | Create `develop` at the same commit. |
+| `develop` exists and `main` is missing | Create `main` at the same commit. |
+| `main` exists and `develop` is missing | Create `develop` at the same commit. |
 | `main` and `develop` have unrelated initial commits | Move `main` to the `develop` commit. Its files become the `develop` snapshot. |
 | `main` and `develop` already share history | Finish without a push. They can be at different commits. |
 | Neither `main` nor `develop` exists | Stop and report the missing branches. |
@@ -53,7 +54,12 @@ git branch main-template-snapshot FETCH_HEAD
 ## Preflight and recovery
 
 Before any push, the script requires full history and checks that each fetched
-branch still points to a root commit. It compares every local branch tip and
+branch still points to a root commit. When creating a missing branch, setup
+also accepts a `dependabot/` branch based on the initial commit of the
+existing `main` or `develop`. This allows dependency update PRs that open
+before setup. Reconciliation leaves those branches intact.
+
+The preflight also compares every local branch tip and
 the current checkout, including a detached `HEAD`, with those fetched tips.
 If it finds extra commits, the error names the affected refs and commit IDs.
 Keep those commits and reconcile the branches manually. After both branches
