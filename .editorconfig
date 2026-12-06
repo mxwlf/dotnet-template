@@ -168,6 +168,9 @@ dotnet_diagnostic.IDE0046.severity = suggestion
 # parameters the rule is right.
 dotnet_diagnostic.IDE0290.severity = suggestion
 
+# Keep explicitly stored fields instead of capturing primary constructor parameters.
+resharper_replace_with_primary_constructor_parameter_highlighting = none
+
 # RCS1181: Convert comment to documentation comment.
 #
 # `//` and `///` are used deliberately and differently here. `///` documents the public API and is
