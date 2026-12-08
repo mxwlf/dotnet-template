@@ -1,10 +1,14 @@
 # Reconcile template branches
 
-GitHub's **Use this template** copies the files from the default branch or, if
-you select **Include all branches**, copies each branch into its own initial
-commit. Those initial commits have no common ancestor, so GitHub cannot compare
-them in a pull request. The template's default branch is `develop`. If you only
-need `develop` and `main`, leave **Include all branches** unchecked. [GitHub's template documentation](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template)
+Leave **Include all branches** unchecked when creating a repository with
+GitHub's **Use this template**. GitHub copies the default branch, `develop`.
+Run `make setup` before adding commits so it can create `main` from the same
+initial commit.
+
+Select **Include all branches** only if you need another branch's snapshot.
+GitHub gives each copied branch its own initial commit. Those commits have
+no common ancestor, so run branch reconciliation before opening a pull
+request between `main` and `develop`. [GitHub's template documentation](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template)
 
 ## Initialize the repository before making commits
 

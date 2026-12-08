@@ -36,6 +36,31 @@ updates remain separate. Independently review security updates and coordinate
 packages that must move together. Dependabot targets the default branch unless
 configured otherwise: set the default branch to `develop` during onboarding.
 
+## GitHub-native scanning
+
+After applying rulesets to a GitHub.com remote, `make setup` and `make init`
+try to enable GitHub secret scanning alerts and CodeQL default setup. GitHub
+evaluates each scan separately. Public repositories can use both. A private
+or internal repository needs the relevant product already enabled for that
+repository. Setup checks for Secret Protection or legacy Advanced Security
+before enabling private secret scanning and asks the CodeQL API whether
+default setup is available. It never enables a paid security product.
+
+CodeQL setup needs GitHub Actions enabled and enough token access to read
+existing code scanning analyses. Setup preserves configured CodeQL default
+setup, existing analyses, and CodeQL or `SARIF` upload workflows it finds in
+the checked-out commit. Check the validation run in **Actions** and confirm
+both settings under **Settings → Advanced Security**. GitHub can accept a
+CodeQL setup request before validating the configuration.
+
+Unavailable scans or policy restrictions do not block setup. Gitleaks
+continues to provide the shared PR check. Run `make setup-local` for just the
+checkout or apply rulesets directly with `make rulesets-apply` to manage
+branch rules separately from native scanning.
+
+[CodeQL default setup](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/configure-code-scanning/configure-code-scanning)
+and [GitHub secret scanning eligibility](https://docs.github.com/en/code-security/how-tos/secure-your-secrets/detect-secret-leaks/enable-secret-scanning)
+
 ## Comparing the Git baseline
 
 After checking out the Git template at the reviewed version, run:
