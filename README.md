@@ -21,6 +21,9 @@ Git hooks, a pinned SDK and tools, analyzers, build and test conventions, and a
 small release-bundle contract. It is a foundation for future NuGet library,
 command-line application, and Aspire service templates.
 
+Use the [agent skills](docs/agent-skills.md) for setup, pull request
+troubleshooting, and syncing changes from the Git template.
+
 The [example library](src/library.example/README.md) parses page ranges and
 selects pages using a remote document catalog. The example can be
 packed locally, but this repository has no active publishing workflow. A
