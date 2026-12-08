@@ -96,7 +96,7 @@ venv: $(VENV_STAMP) ## Create/update the repo-local virtualenv (.venv) with the 
 
 $(VENV_STAMP): requirements-dev.txt
 	@$(MAKE) --no-print-directory check-python
-	$(PYTHON) -m venv $(VENV) || { \
+	@$(PYTHON) -m venv $(VENV) || { \
 		echo 'Error: could not create $(VENV). Make sure $(PYTHON) has venv and pip support.' >&2; \
 		exit 1; \
 	}
