@@ -26,8 +26,9 @@ selects pages using a remote document catalog. The example can be
 packed locally, but this repository has no active publishing workflow. A
 specialized template decides what to build and where to distribute it.
 
-Clone the repository GitHub generated from the template and run these commands
-from its root before making additional commits.
+Leave **Include all branches** unchecked when creating the repository from
+the template. Clone it and run these commands from its root before adding
+commits. Setup creates `main` from the initial `develop` commit.
 
 ```sh
 make setup
@@ -38,7 +39,9 @@ make ci
 environments, and then activates the Git hooks. For a GitHub.com `origin`, it
 reconciles `main` and `develop` before applying rulesets to that repository.
 Setup reports when it skips rulesets because `gh` is unavailable or lacks admin
-access. A reconciliation error stops setup before ruleset application. See
+access. A reconciliation error stops setup before ruleset application. After
+applying rulesets, setup attempts to enable
+[eligible GitHub-native scans](docs/security-baseline.md#github-native-scanning). See
 [branch reconciliation](docs/branch-reconciliation.md) for the safeguards.
 
 For a checkout with no GitHub.com `origin`, `make setup` only configures local

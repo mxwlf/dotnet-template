@@ -158,7 +158,8 @@ class ReconcileBranchesTests(unittest.TestCase):
         self.git('init', self.clone)
         self.assertIn('has no origin remote', self.assert_success())
 
-    def setup_checkout(self, origin_url=None, admin='true', authenticated=True, target='setup'):
+    def setup_checkout(self, origin_url=None, admin='true', authenticated=True, target='setup',
+                       secret_state='disabled', codeql_state='not-configured', analyses='no-analysis'):
         # Give real Git a local transport and replace only the URL shown to setup.
         bin_dir = self.directory / 'bin'
         bin_dir.mkdir()
@@ -167,6 +168,9 @@ class ReconcileBranchesTests(unittest.TestCase):
             PATH=f'{bin_dir}{os.pathsep}{self.env["PATH"]}',
             TEST_ADMIN=admin,
             TEST_AUTHENTICATED=str(int(authenticated)),
+            TEST_SECRET_STATE=secret_state,
+            TEST_CODEQL_STATE=codeql_state,
+            TEST_ANALYSES=analyses,
         )
         if origin_url is not None:
             self.env['TEST_ORIGIN_URL'] = origin_url
@@ -190,6 +194,26 @@ case "$*" in
         ;;
     'api --method PATCH repos/example/demo -F delete_branch_on_merge=true')
         printf '%s\\n' true > github-auto-delete
+        ;;
+    'api repos/example/demo --jq if '*) printf '%s\\n' "$TEST_SECRET_STATE" ;;
+    'api --method PATCH repos/example/demo --input -')
+        test -f github-auto-delete
+        cat > github-secret-scanning
+        ;;
+    'api repos/example/demo/code-scanning/default-setup --jq .state')
+        if [ "$TEST_CODEQL_STATE" = unavailable ]; then exit 1; fi
+        printf '%s\\n' "$TEST_CODEQL_STATE"
+        ;;
+    'api repos/example/demo/code-scanning/analyses?per_page=1 --jq length')
+        case "$TEST_ANALYSES" in
+            no-analysis) printf '%s\\n' '{"status":"404","message":"no analysis found"}'; exit 1 ;;
+            unavailable) printf '%s\\n' '{"status":"404","message":"Not Found"}'; exit 1 ;;
+            *) printf '%s\\n' "$TEST_ANALYSES" ;;
+        esac
+        ;;
+    'api --method PATCH repos/example/demo/code-scanning/default-setup -f state=configured')
+        test -f github-auto-delete
+        touch github-codeql
         ;;
     *) exit 1 ;;
 esac
@@ -223,6 +247,41 @@ esac
         self.assertIn('"nuget-audit"', writes)
         self.assertIn('"develop-protection"', writes)
         self.assertEqual((self.clone / 'github-auto-delete').read_text(encoding='utf-8').strip(), 'true')
+        patch = (self.clone / 'github-secret-scanning').read_text(encoding='utf-8')
+        self.assertEqual(patch.strip(), '{"security_and_analysis":{"secret_scanning":{"status":"enabled"}}}')
+        self.assertTrue((self.clone / 'github-codeql').exists())
+
+    def test_setup_skips_unavailable_native_scans(self):
+        self.seed_origin()
+        result = self.setup_checkout(
+            'https://github.com/example/demo.git',
+            secret_state='unavailable', codeql_state='unavailable',
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('Skipping GitHub secret scanning', result.stdout)
+        self.assertIn('Skipping CodeQL default setup', result.stdout)
+        self.assertTrue((self.clone / 'github-writes').exists())
+        self.assertFalse((self.clone / 'github-secret-scanning').exists())
+        self.assertFalse((self.clone / 'github-codeql').exists())
+
+    def test_setup_preserves_existing_scanning(self):
+        self.seed_origin()
+        result = self.setup_checkout(
+            'https://github.com/example/demo.git', secret_state='enabled', analyses='1',
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('code scanning analyses already exist', result.stdout)
+        self.assertFalse((self.clone / 'github-secret-scanning').exists())
+        self.assertFalse((self.clone / 'github-codeql').exists())
+
+    def test_setup_skips_codeql_when_analysis_access_is_unknown(self):
+        self.seed_origin()
+        result = self.setup_checkout(
+            'https://github.com/example/demo.git', secret_state='enabled', analyses='unavailable',
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('Could not check for existing code scanning analyses', result.stdout)
+        self.assertFalse((self.clone / 'github-codeql').exists())
 
     def push_dependabot_branch(self):
         branch = 'dependabot/github_actions/routine-a5963559a0'

@@ -212,6 +212,72 @@ cmd_apply() {
 	printf 'updated delete_branch_on_merge (true)\n'
 }
 
+code_scanning_analysis_count() {
+	if response="$(gh api "$1/code-scanning/analyses?per_page=1" --jq 'length' 2>/dev/null)"; then
+		printf '%s\n' "$response"
+	else
+		# GitHub can return a specific 404 when the repository has no analyses yet.
+		printf '%s\n' "$response" | "$PYTHON" -c '
+import json
+import sys
+
+try:
+    error = json.load(sys.stdin)
+except ValueError:
+    sys.exit(1)
+if not isinstance(error, dict) or str(error.get("status")) != "404" or error.get("message") != "no analysis found":
+    sys.exit(1)
+print(0)
+'
+	fi
+}
+
+# Use existing entitlements only. Optional scanning must not block setup.
+configure_native_scanning() {
+	repo_api="repos/$1"
+	secret_status='if .security_and_analysis.secret_scanning.status == "enabled" then "enabled"
+		elif .visibility == "public"
+			or .security_and_analysis.secret_protection.status == "enabled"
+			or .security_and_analysis.advanced_security.status == "enabled"
+		then "disabled" else "unavailable" end'
+	if secret_state="$(gh api "$repo_api" --jq "$secret_status")"; then
+		case "$secret_state" in
+		enabled) printf '%s\n' 'GitHub secret scanning alerts already enabled.' ;;
+		disabled)
+			if gh api --method PATCH "$repo_api" --input - > /dev/null <<'JSON'
+{"security_and_analysis":{"secret_scanning":{"status":"enabled"}}}
+JSON
+			then
+				printf '%s\n' 'Enabled GitHub secret scanning alerts.'
+			else
+				printf '%s\n' 'Could not enable GitHub secret scanning alerts. Check repository policy and token permissions.' >&2
+			fi
+			;;
+		*) printf '%s\n' 'Skipping GitHub secret scanning alerts. Secret Protection eligibility could not be confirmed.' ;;
+		esac
+	fi
+
+	codeql_api="$repo_api/code-scanning/default-setup"
+	if ! codeql_state="$(gh api "$codeql_api" --jq '.state')"; then
+		printf '%s\n' 'Skipping CodeQL default setup. Check Code Security eligibility, repository policy, and token permissions.'
+	elif [ "$codeql_state" = configured ]; then
+		printf '%s\n' 'CodeQL default setup already configured.'
+	elif [ "$codeql_state" = not-configured ]; then
+		# Default setup can replace advanced setup and block other SARIF uploads.
+		if git grep -qiE 'github/codeql-action/(init|analyze|upload-sarif)' HEAD -- .github/workflows; then
+			printf '%s\n' 'Skipping CodeQL default setup because an existing workflow configures code scanning.'
+		elif ! analyses="$(code_scanning_analysis_count "$repo_api")"; then
+			printf '%s\n' 'Skipping CodeQL default setup. Could not check for existing code scanning analyses.'
+		elif [ "$analyses" != 0 ]; then
+			printf '%s\n' 'Skipping CodeQL default setup because code scanning analyses already exist.'
+		elif gh api --method PATCH "$codeql_api" -f state=configured > /dev/null; then
+			printf '%s\n' 'Requested CodeQL default setup. Check GitHub Actions for the validation run.'
+		else
+			printf '%s\n' 'Could not enable CodeQL default setup. Check GitHub Actions, repository policy, and token permissions.' >&2
+		fi
+	fi
+}
+
 cmd_diff() {
 	repo="$(target_repo)"
 	write_index "$repo" "$TMP/index"
@@ -276,7 +342,12 @@ trap "rm -rf '$TMP'" EXIT INT TERM
 
 case "${1:-}" in
 	export) cmd_export ;;
-	apply) cmd_apply ;;
+	apply)
+	cmd_apply
+	if [ "${RULESETS_FROM_SETUP:-}" = 1 ]; then
+		configure_native_scanning "$(target_repo)"
+	fi
+	;;
 	diff) cmd_diff ;;
 	*) die "usage: $0 {export|apply|diff}" ;;
 esac
