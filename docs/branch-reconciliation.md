@@ -28,6 +28,39 @@ The script uses Git and the credentials for `origin`. A repository with an
 requires permission to create the missing branch or update `main`. Run initialization
 before applying branch rules that would block the push.
 
+## GitHub authentication
+
+- **Git fetch and push.** Configure credentials for the URL shown by
+  `git remote get-url origin`. Use a GitHub SSH key for an SSH URL or
+  HTTPS credentials with push access for an HTTPS URL. If you use GitHub CLI
+  for HTTPS Git credentials, run `gh auth setup-git --hostname github.com`
+  after signing in. Check that Git can reach the remote with
+  `git ls-remote origin`. This checks read access. Branch reconciliation
+  also needs permission to create or update the branch on GitHub.
+- **Ruleset administration.** [Install GitHub CLI](https://cli.github.com/)
+  and make sure `gh` is on your PATH. For interactive use, run
+  `gh auth login --hostname github.com` with an account that has admin access
+  to the new repository. An existing valid CLI login is sufficient. In
+  automation, provide a current token for that repository through `GH_TOKEN`
+  in the same environment that runs Make. The token must permit repository
+  administration writes. `GH_TOKEN` takes precedence over the saved login.
+  See the [login](https://cli.github.com/manual/gh_auth_login) and
+  [environment](https://cli.github.com/manual/gh_help_environment) documentation.
+
+Check the active CLI credentials and the account's repository role:
+
+```sh
+gh auth status --hostname github.com
+gh api repos/OWNER/REPO --jq '.permissions.admin // false'
+```
+
+Replace `OWNER/REPO` with the new repository. Setup expects the second command
+to print `true`. If the token has restricted permissions, it must also allow
+the write requests. A GitHub browser session alone does not authenticate
+`gh`. If `gh` is missing, unauthenticated, or reports that the account lacks
+admin access, setup skips ruleset application. Once credentials are ready,
+rerun `make setup` or run `make rulesets-apply` from the repository root.
+
 ## What changes on `origin`
 
 The script fetches all branch tips from `origin`, even after a single-branch

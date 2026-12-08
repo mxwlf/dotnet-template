@@ -10,8 +10,9 @@
 - **Network access** for the initial clone, hook installation, and .NET restore.
   This includes access to the Git remote, PyPI, GitHub hook repositories, Node.js,
   npm, Go, and NuGet dependency sources or approved mirrors.
-- **GitHub CLI (`gh`)** with repository admin access if setup should apply
-  rulesets to a GitHub.com `origin`.
+- For a GitHub.com `origin`, configure Git fetch and push access. Install and
+  authenticate **GitHub CLI (`gh`)** with repository admin access to apply
+  rulesets. [GitHub authentication](docs/branch-reconciliation.md#github-authentication)
 
 ## Getting started
 
