@@ -1,0 +1,4 @@
+is_global = true
+
+# CA1509 validates CodeMetricsConfig.txt and requires global analyzer configuration.
+dotnet_diagnostic.CA1509.severity = warning
