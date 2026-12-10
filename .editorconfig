@@ -537,13 +537,12 @@ dotnet_diagnostic.RCS1223.severity = none
 
 # Code metrics: inheritance depth, cyclomatic complexity, maintainability index and class coupling.
 # All four ship disabled, which is why a codebase can grow a 40-dependency entry point without ever
-# being told. Thresholds come from eng/analyzers/CodeMetricsConfig.txt; CA1509 reports a malformed
-# entry in it.
+# being told. Thresholds come from eng/analyzers/CodeMetricsConfig.txt.
+# CA1509 validates that file and is enabled in .globalconfig.
 dotnet_diagnostic.CA1501.severity = warning
 dotnet_diagnostic.CA1502.severity = warning
 dotnet_diagnostic.CA1505.severity = warning
 dotnet_diagnostic.CA1506.severity = warning
-dotnet_diagnostic.CA1509.severity = warning
 
 # Legacy FxCop API-design rules, all shipped disabled. They constrain a public surface that other
 # languages and COM can consume, which is exactly the bar a library published to a feed should

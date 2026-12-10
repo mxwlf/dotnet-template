@@ -8,6 +8,9 @@
     <Project Path="src/library.example/library.example.csproj" />
   </Folder>
   <Folder Name="/test/" />
+  <Folder Name="/test/acceptance/">
+    <Project Path="test/acceptance/library.example.tests.acceptance/library.example.tests.acceptance.csproj" />
+  </Folder>
   <Folder Name="/test/integration/">
     <Project Path="test/integration/library.example.tests.integration/library.example.tests.integration.csproj" />
   </Folder>
