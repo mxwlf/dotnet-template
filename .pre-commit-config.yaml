@@ -152,7 +152,7 @@ repos:
         entry: make test jetbrains-inspection-test
         language: system
         pass_filenames: false
-        files: (\.(cs|csproj|slnx|props|targets|json|DotSettings)$|(^|/)\.editorconfig$|^eng/scripts/inspectcode\.py$|^tests/test_inspectcode\.py$)
+        files: (\.(cs|csproj|feature|slnx|props|targets|json|DotSettings)$|(^|/)\.editorconfig$|^eng/scripts/inspectcode\.py$|^tests/test_inspectcode\.py$)
       - id: dotnet-analyzers-verify
         name: verify generated .NET analyzer rules
         entry: make analyzers-verify

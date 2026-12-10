@@ -99,6 +99,11 @@ uses the real HTTP client with a different GitHub raw directory for each
 first pass. After the fixtures reach public `develop`, verify the raw JSON URLs,
 remove the explicit skips, and run `make test`.
 
+The [acceptance examples](test/acceptance/library.example.tests.acceptance/DocumentPageSelection.feature)
+use `Reqnroll` to exercise the public document page selector with locally
+supplied catalog data. `make test` runs both scenarios without network access
+once dependencies are restored.
+
 Both CI providers publish test and coverage results. GitHub Actions also
 uploads the raw reports; Azure DevOps displays them in its test and coverage
 views. Packaging and SBOM generation are optional targets, not foundation CI
