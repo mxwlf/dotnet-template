@@ -134,6 +134,30 @@ The pre-commit hook verifies the staged configuration when analyzer inputs
 change. For Dependabot updates, regenerate after updating the PR from
 `develop` and rerun CI before merging.
 
+### Test logs and OpenTelemetry
+
+`make test` saves application logs in each test's TRX result under
+`Output/TextMessages`, including passing tests. Download the `ci-reports`
+artifact to inspect them after a CI run. Each test project imports
+[`TestTelemetry.props`](test/TestTelemetry.props). Register
+`services.AddLogging(TestTelemetry.ConfigureLogging)` in a test's service
+collection or use `LoggerFactory.Create(TestTelemetry.ConfigureLogging)`
+when constructing the subject directly. Dispose the provider or factory
+within the test so its output stays associated with that test.
+
+To also send test traces, metrics, and structured application logs to a
+local OpenTelemetry collector listening on the HTTP endpoint, run
+
+```sh
+OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 \
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf make test
+```
+
+MTP exports test traces and metrics. Application logs include the test
+name and xUnit ID. Set `OTEL_LOGS_EXPORTER=none` to disable the separate
+log stream or `OTEL_SDK_DISABLED=true` to disable all OpenTelemetry export.
+TRX capture works without a collector.
+
 ## Integration and release phases
 
 PRs into `develop` run `make ci`. Each `develop` push runs `make acceptance`

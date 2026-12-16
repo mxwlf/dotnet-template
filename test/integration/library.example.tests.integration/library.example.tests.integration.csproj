@@ -11,4 +11,5 @@
     <PackageReference Include="xunit.v3.mtp-v2" />
     <ProjectReference Include="../../../src/library.example/library.example.csproj" />
   </ItemGroup>
+  <Import Project="../../TestTelemetry.props" />
 </Project>

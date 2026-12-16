@@ -23,13 +23,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Using Include="Xunit" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="AutoFixture" />
     <PackageReference Include="AwesomeAssertions" />
-    <PackageReference Include="MartinCostello.Logging.XUnit.v3" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <PackageReference Include="Microsoft.Testing.Extensions.GitHubActionsReport" />
     <PackageReference Include="NSubstitute" />
@@ -41,4 +36,5 @@
     <ProjectReference Include="../../../src/library.example/library.example.csproj" />
   </ItemGroup>
 
+  <Import Project="../../TestTelemetry.props" />
 </Project>

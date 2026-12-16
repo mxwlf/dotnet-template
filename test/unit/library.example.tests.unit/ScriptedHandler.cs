@@ -40,6 +40,7 @@ internal sealed class ScriptedHandler(Func<int, HttpResponseMessage> respond) : 
     internal ServiceProvider Compose()
     {
         var services = new ServiceCollection();
+        services.AddLogging(TestTelemetry.ConfigureLogging);
         services.AddDocumentPageSelection(ScenarioDirectory).ConfigurePrimaryHttpMessageHandler(() => this);
         return services.BuildServiceProvider();
     }
