@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using Library.Example.Abstractions;
+using Microsoft.Extensions.Logging;
 using NSubstitute;
 
 namespace Library.Example.Tests.Unit;
@@ -20,7 +21,8 @@ public class DocumentPageSelectorTests
         var token = TestContext.Current.CancellationToken;
         var catalog = Substitute.For<IDocumentCatalog>();
         catalog.GetPageCountAsync("manual", token).Returns(8);
-        var selector = new DocumentPageSelector(catalog);
+        using var logging = LoggerFactory.Create(TestTelemetry.ConfigureLogging);
+        var selector = new DocumentPageSelector(catalog, logging.CreateLogger<DocumentPageSelector>());
 
         // Act
         var pages = await selector.SelectAsync("manual", "8", token);
@@ -40,7 +42,8 @@ public class DocumentPageSelectorTests
         var token = TestContext.Current.CancellationToken;
         var catalog = Substitute.For<IDocumentCatalog>();
         catalog.GetPageCountAsync("manual", token).Returns(7);
-        var selector = new DocumentPageSelector(catalog);
+        using var logging = LoggerFactory.Create(TestTelemetry.ConfigureLogging);
+        var selector = new DocumentPageSelector(catalog, logging.CreateLogger<DocumentPageSelector>());
 
         // Act
         var act = async () => await selector.SelectAsync("manual", "8", token);

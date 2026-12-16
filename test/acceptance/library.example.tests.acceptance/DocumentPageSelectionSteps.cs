@@ -1,8 +1,8 @@
 using Library.Example.Abstractions;
+using Microsoft.Extensions.Logging;
 using NSubstitute;
 using Reqnroll;
 using System.Globalization;
-using Xunit;
 
 namespace Library.Example.Tests.Acceptance;
 
@@ -36,7 +36,8 @@ public sealed class DocumentPageSelectionSteps
     [When("I select {string} from {string}")]
     public async Task WhenISelectPagesAsync(string expression, string documentId)
     {
-        var selector = new DocumentPageSelector(_catalog);
+        using var logging = LoggerFactory.Create(TestTelemetry.ConfigureLogging);
+        var selector = new DocumentPageSelector(_catalog, logging.CreateLogger<DocumentPageSelector>());
         try
         {
             _pages = await selector.SelectAsync(documentId, expression, TestContext.Current.CancellationToken);

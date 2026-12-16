@@ -1,6 +1,5 @@
 using Library.Example.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit;
 
 namespace Library.Example.Tests.Integration;
 
@@ -77,6 +76,7 @@ public sealed class GitHubCatalogTests
     private static ServiceProvider Compose(string scenario)
     {
         var services = new ServiceCollection();
+        services.AddLogging(TestTelemetry.ConfigureLogging);
         var baseAddress = new Uri(FixtureRoot + scenario + "/");
         services.AddDocumentPageSelection(baseAddress);
         return services.BuildServiceProvider();

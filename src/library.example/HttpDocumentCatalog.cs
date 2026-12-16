@@ -1,5 +1,6 @@
 using Library.Example.Abstractions;
 using Microsoft.Extensions.Http.Resilience;
+using Microsoft.Extensions.Logging;
 using Polly;
 using System.Net;
 using System.Text.Json;
@@ -10,9 +11,13 @@ namespace Library.Example;
 /// Reads document page counts from JSON metadata over HTTP.
 /// </summary>
 /// <param name="client">The HTTP client configured with the catalog directory.</param>
-internal sealed class HttpDocumentCatalog(HttpClient client) : IDocumentCatalog
+/// <param name="logger">The destination for catalog diagnostics.</param>
+internal sealed partial class HttpDocumentCatalog(HttpClient client, ILogger<HttpDocumentCatalog> logger) : IDocumentCatalog
 {
+    private const int CatalogResponseEventId = 1002;
+
     private readonly HttpClient _client = client;
+    private readonly ILogger<HttpDocumentCatalog> _logger = logger;
 
     /// <inheritdoc/>
     public async Task<int> GetPageCountAsync(string documentId, CancellationToken cancellationToken)
@@ -22,6 +27,7 @@ internal sealed class HttpDocumentCatalog(HttpClient client) : IDocumentCatalog
         {
             using var response = await _client.GetAsync(path, cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
+            LogCatalogResponse(_logger, response.StatusCode);
             EnsureSuccess(response);
             var json = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
             return ReadPageCount(json);
@@ -44,6 +50,14 @@ internal sealed class HttpDocumentCatalog(HttpClient client) : IDocumentCatalog
             throw new DocumentCatalogException(DocumentCatalogFailure.Unavailable, "The catalog request timed out.", ex);
         }
     }
+
+    /// <summary>
+    /// Records the final HTTP status after the resilience policy has run.
+    /// </summary>
+    /// <param name="logger">The catalog logger.</param>
+    /// <param name="statusCode">The HTTP response status.</param>
+    [LoggerMessage(CatalogResponseEventId, LogLevel.Debug, "Catalog returned HTTP {StatusCode:D}")]
+    private static partial void LogCatalogResponse(ILogger logger, HttpStatusCode statusCode);
 
     /// <summary>
     /// Maps an HTTP transport error to a catalog failure classification.

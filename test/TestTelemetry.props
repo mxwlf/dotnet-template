@@ -1,0 +1,13 @@
+<Project>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <PackageReference Include="MartinCostello.Logging.XUnit.v3" />
+    <PackageReference Include="Microsoft.Testing.Extensions.OpenTelemetry" />
+    <Compile Include="$(MSBuildThisFileDirectory)TestTelemetry.cs" Link="TestTelemetry.cs" />
+    <!-- xUnit calls MTP's generated extension list from its own entry point. -->
+    <TestingPlatformBuilderHook Include="07A17AD6-B312-4513-9953-626FC63C585E">
+      <DisplayName>Test telemetry</DisplayName>
+      <TypeFullName>Library.Example.Tests.TestTelemetry</TypeFullName>
+    </TestingPlatformBuilderHook>
+  </ItemGroup>
+</Project>

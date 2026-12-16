@@ -1,22 +1,39 @@
 using Library.Example.Abstractions;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Library.Example;
 
 /// <summary>
 /// Selects pages using the document's size from a catalog.
 /// </summary>
-public sealed class DocumentPageSelector
+public sealed partial class DocumentPageSelector
 {
+    private const int PageCountEventId = 1001;
+
     private readonly IDocumentCatalog _catalog;
+    private readonly ILogger<DocumentPageSelector> _logger;
 
     /// <summary>
     /// Creates a selector for documents in the supplied catalog.
     /// </summary>
     /// <param name="catalog">The source of document page counts.</param>
     public DocumentPageSelector(IDocumentCatalog catalog)
+        : this(catalog, NullLogger<DocumentPageSelector>.Instance)
+    {
+    }
+
+    /// <summary>
+    /// Creates a selector that records the catalog count used to validate each selection.
+    /// </summary>
+    /// <param name="catalog">The source of document page counts.</param>
+    /// <param name="logger">The destination for selection diagnostics.</param>
+    public DocumentPageSelector(IDocumentCatalog catalog, ILogger<DocumentPageSelector> logger)
     {
         ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(logger);
         _catalog = catalog;
+        _logger = logger;
     }
 
     /// <summary>
@@ -34,8 +51,17 @@ public sealed class DocumentPageSelector
     {
         ValidateRequest(documentId, expression);
         var pageCount = await _catalog.GetPageCountAsync(documentId, cancellationToken).ConfigureAwait(false);
+        LogPageCount(_logger, pageCount);
         return PageRange.Parse(expression, pageCount);
     }
+
+    /// <summary>
+    /// Records the bound used for range validation without logging user input.
+    /// </summary>
+    /// <param name="logger">The selection logger.</param>
+    /// <param name="pageCount">The page count returned by the catalog.</param>
+    [LoggerMessage(PageCountEventId, LogLevel.Debug, "Validating selection against {PageCount} pages")]
+    private static partial void LogPageCount(ILogger logger, int pageCount);
 
     /// <summary>
     /// Checks that the request identifies a document and supplies a selection.
