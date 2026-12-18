@@ -265,6 +265,9 @@ dotnet_diagnostic.MA0242.severity = warning
 dotnet_diagnostic.MA0243.severity = warning
 dotnet_diagnostic.MA0244.severity = warning
 dotnet_diagnostic.MA0245.severity = warning
+dotnet_diagnostic.MA0246.severity = warning
+dotnet_diagnostic.MA0247.severity = warning
+dotnet_diagnostic.MA0248.severity = warning
 
 # NS
 dotnet_diagnostic.NS1000.severity = warning
@@ -984,6 +987,7 @@ dotnet_diagnostic.S927.severity = warning
 dotnet_diagnostic.S9414.severity = warning
 dotnet_diagnostic.S9415.severity = warning
 dotnet_diagnostic.S9422.severity = warning
+dotnet_diagnostic.S9426.severity = warning
 dotnet_diagnostic.S9999-cpd.severity = warning
 dotnet_diagnostic.S9999-log.severity = warning
 dotnet_diagnostic.S9999-metadata.severity = warning
