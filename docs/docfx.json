@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dotnet/docfx/main/schemas/docfx.schema.json",
+  "metadata": [
+    {
+      "src": [{ "src": "../src", "files": ["library.example/library.example.csproj"] }],
+      "properties": { "Configuration": "Release" },
+      "dest": "../artifacts/docfx/api"
+    }
+  ],
+  "build": {
+    "content": [
+      { "files": ["index.md", "toc.yml", "package-metadata-sbom.md", "release-contract.md"] },
+      { "src": "../src/library.example", "files": ["README.md"], "dest": "guide" },
+      { "src": "../artifacts/docfx", "files": ["api/**/*.yml"] }
+    ],
+    "output": "../artifacts/docfx/site",
+    "template": ["default", "modern"],
+    "globalMetadata": {
+      "_appName": ".NET foundation template",
+      "_appTitle": ".NET foundation template",
+      "_enableSearch": true
+    }
+  }
+}

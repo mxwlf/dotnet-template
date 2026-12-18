@@ -141,9 +141,9 @@ check-dotnet: ## Verify an installed .NET SDK satisfies the version pinned in gl
 # commit. Acceptance starts with the same checks and can grow independently.
 # The foundation exercises candidate creation with its example package.
 check: export RestoreLockedMode := true
-check: jetbrains-inspection-test lint make-contract-test security-exceptions-check branch-reconciliation-test release-bundle-test analyzers-verify xml-documentation-test coverage ## Run read-only checks, tests, and coverage
+check: jetbrains-inspection-test lint make-contract-test security-exceptions-check branch-reconciliation-test release-bundle-test analyzers-verify xml-documentation-test coverage docs-check ## Run read-only checks, tests, and coverage
 
-ci: jetbrains-inspection-test make-contract-test security-exceptions-check branch-reconciliation-test pre-commit release-bundle-test build analyzers-verify xml-documentation-test test coverage ## Run the foundation CI checks (what pipelines invoke)
+ci: jetbrains-inspection-test make-contract-test security-exceptions-check branch-reconciliation-test pre-commit release-bundle-test build analyzers-verify xml-documentation-test test coverage docs-check ## Run the foundation CI checks (what pipelines invoke)
 
 # Validate exception metadata even when dependency review is unavailable.
 .PHONY: security-exceptions-check
@@ -323,6 +323,23 @@ prune-stale-output: ## Remove $(ARTIFACTS_DIR) output for projects that no longe
 
 make-contract-test: check-python ## Test cleanup boundaries and suite selection
 	$(PYTHON) -m unittest discover -s tests -p test_make_contract.py
+
+.PHONY: docs docs-check docs-serve
+# Clean both metadata and HTML so removed APIs and articles cannot survive a rebuild.
+docs: tools check-python ## Generate the DocFX site and fail on warnings
+	@$(PYTHON) eng/scripts/check_output_path.py artifacts/docfx
+	rm -rf -- artifacts/docfx
+	dotnet tool run docfx docs/docfx.json --warningsAsErrors
+	@# The build manifest includes the absolute checkout path. Keep it outside the public site.
+	mv artifacts/docfx/site/manifest.json artifacts/docfx/manifest.json
+
+docs-check: docs ## Verify the landing page, search index and API navigation
+	test -s artifacts/docfx/site/index.html
+	test -s artifacts/docfx/site/index.json
+	test -s artifacts/docfx/site/api/toc.json
+
+docs-serve: docs-check ## Preview the site at http://localhost:8080
+	dotnet tool run docfx serve artifacts/docfx/site --hostname localhost --port 8080
 
 .PHONY: xml-documentation-test
 xml-documentation-test: check-python check-dotnet ## Verify XML documentation rules through a Release build

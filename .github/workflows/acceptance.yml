@@ -6,14 +6,7 @@ on:
   push:
     branches: [develop]
 
-# Least privilege for the automatically provisioned GITHUB_TOKEN, and the narrowest set that still
-# works: checkout reads the repository, and nothing else here touches the API. The test reporter
-# needs no token at all — annotations, log groups and the job summary are workflow commands written
-# to stdout and to $GITHUB_STEP_SUMMARY, not API calls — and actions/cache is likewise unaffected.
-# Stating this closes the CodeQL actions/missing-workflow-permissions finding, which fires on the
-# default token being left at whatever the repository hands out.
-#
-# This applies to every job, including builds of pull requests.
+# Only the deployment job can publish. Acceptance runs repository code read-only.
 permissions:
   contents: read
 
@@ -121,6 +114,13 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      # Publish exactly the site verified by make acceptance. Template copies opt in.
+      - name: Upload documentation
+        if: vars.PUBLISH_DOCS == 'true'
+        uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: artifacts/docfx/site
+
       # What the reporter writes to the job summary is a rendering; these are the files. The TRX report
       # and the merged Cobertura report otherwise live and die on the runner, since artifacts/ is
       # gitignored — so without this step there is no way to open a test result, feed coverage to
@@ -131,9 +131,7 @@ jobs:
       # `make acceptance` legitimately produces nothing here when it stops in `lint`, before any test runs.
       #
       # No permissions block is needed: the artifact API is reached with the runner's own artifact
-      # token, not the GITHUB_TOKEN scoped at the top of this file. The Html report inside the zip is
-      # browsable only after downloading; serving it in place would mean GitHub Pages, which is a
-      # publishing decision this template does not make for its consumers.
+      # token, not the GITHUB_TOKEN scoped at the top of this file. Reports stay separate from Pages.
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
@@ -157,3 +155,29 @@ jobs:
         with:
           path: artifacts/test-history
           key: gh-test-history-${{ runner.os }}-${{ github.run_id }}
+
+  deploy-docs:
+    needs: acceptance
+    if: vars.PUBLISH_DOCS == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # Acceptance runs can finish out of order. Never roll back a newer site.
+      - name: Check the current develop commit
+        id: branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/develop" --jq '"sha=\(.object.sha)"' >> "$GITHUB_OUTPUT"
+      - name: Deploy documentation
+        id: deployment
+        if: steps.branch.outputs.sha == github.sha
+        uses: actions/deploy-pages@v5.0.1

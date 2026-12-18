@@ -128,9 +128,7 @@ jobs:
       # `make ci` legitimately produces nothing here when it stops in `pre-commit`, before any test runs.
       #
       # No permissions block is needed: the artifact API is reached with the runner's own artifact
-      # token, not the GITHUB_TOKEN scoped at the top of this file. The Html report inside the zip is
-      # browsable only after downloading; serving it in place would mean GitHub Pages, which is a
-      # publishing decision this template does not make for its consumers.
+      # token, not the GITHUB_TOKEN scoped at the top of this file. Reports stay separate from Pages.
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
