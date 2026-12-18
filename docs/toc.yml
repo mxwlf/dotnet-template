@@ -1,0 +1,10 @@
+- name: Overview
+  href: index.md
+- name: Page selection
+  href: ../src/library.example/README.md
+- name: API reference
+  href: ../artifacts/docfx/api/
+- name: Package metadata
+  href: package-metadata-sbom.md
+- name: Release bundles
+  href: release-contract.md
