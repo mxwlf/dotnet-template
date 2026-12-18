@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           repository: ${{ steps.git-baseline.outputs.name }}
-          ref: 3908f4695cd430feece9ac4c44ab7e3fd8d18c07
+          ref: 2f93818adc8cda31189723957c8b1a81a6162d53
           path: .baseline/git-template
           persist-credentials: false
       - name: Install the project's pinned hook tooling
@@ -52,7 +52,7 @@ jobs:
           persist-credentials: false
       - name: Check for upstream changes in the compared settings
         run: |
-          pinned=3908f4695cd430feece9ac4c44ab7e3fd8d18c07
+          pinned=2f93818adc8cda31189723957c8b1a81a6162d53
           git cat-file -e "$pinned^{commit}" || {
             echo '::error::Pinned baseline is not in upstream main history.'
             exit 1
