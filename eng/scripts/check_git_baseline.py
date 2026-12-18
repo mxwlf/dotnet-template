@@ -25,12 +25,15 @@ def main():
             continue
         if target_hooks.get(source['repo']) != source:
             errors.append(f"pre-commit configuration differs: {source['repo']}")
+    # The pinned upstream revision predates the move to eng/.
+    validator = 'eng/scripts/security_exceptions.py'
+    upstream_validator = validator if (baseline / validator).is_file() else 'scripts/security_exceptions.py'
     for file in ('.github/workflows/actions-lock.yml', '.github/workflows/security.yml'):
         expected = (baseline / file).read_text(encoding='utf-8')
-        actual = (root / file).read_text(encoding='utf-8').replace('eng/scripts/security_exceptions.py', 'scripts/security_exceptions.py')
+        actual = (root / file).read_text(encoding='utf-8').replace(validator, upstream_validator)
         if expected != actual:
             errors.append(f'configuration differs: {file}')
-    if (baseline / 'scripts/security_exceptions.py').read_bytes() != (root / 'eng/scripts/security_exceptions.py').read_bytes():
+    if (baseline / upstream_validator).read_bytes() != (root / validator).read_bytes():
         errors.append('security exception validators differ')
     path = '.github/dependabot.yml'
     def actions_config(directory):

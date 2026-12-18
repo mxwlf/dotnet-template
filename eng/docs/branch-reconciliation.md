@@ -20,7 +20,7 @@ stops setup before ruleset application. `make init` is an alias for
 non-GitHub origin, run `make reconcile-branches` explicitly.
 
 Run `make reconcile-branches` to repeat just the branch step. The target calls
-[`eng/scripts/reconcile_branches.py`](../eng/scripts/reconcile_branches.py), which you
+[`eng/scripts/reconcile_branches.py`](../scripts/reconcile_branches.py), which you
 can also run directly with Python 3.10 or later.
 
 ```sh

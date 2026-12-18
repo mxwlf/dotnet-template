@@ -9,7 +9,8 @@
   ],
   "build": {
     "content": [
-      { "files": ["index.md", "toc.yml", "package-metadata-sbom.md", "release-contract.md"] },
+      { "files": ["index.md", "toc.yml"] },
+      { "src": "../eng/docs", "files": ["package-metadata-sbom.md", "release-contract.md"] },
       { "src": "../src/library.example", "files": ["README.md"], "dest": "guide" },
       { "src": "../artifacts/docfx", "files": ["api/**/*.yml"] }
     ],
