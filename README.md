@@ -141,12 +141,22 @@ C# `using` directives go outside the file-scoped namespace, in one alphabeticall
 ordered block with no special priority for `System`. Release builds check both
 ordering and spacing.
 
-All classes and methods, including private and internal declarations and test code,
-require XML documentation. Document parameters and return values and use
+All classes, constructors and methods, including private and internal declarations
+and test code, require XML documentation. Comments on private fields and constants
+are optional. StyleCop enforces this distinction in place of Rider's broader
+private-member inspection. Document parameters and return values and use
 `<inheritdoc />` when a base member or interface supplies the documentation.
 Release builds enforce comment presence and basic structure; reviewers must still
 check that comments accurately explain the code. Generated code is excluded.
 `make xml-documentation-test` verifies the rule against a small Release build.
+
+Prefer conventional constructors. Rider and Roslyn leave existing primary
+constructors in place and do not suggest converting conventional constructors.
+Use target-typed `new` when the type is clear at the point of construction,
+such as `private readonly Uri _endpoint = new(url);`. Spell out the type in a return statement,
+such as `return new HttpResponseMessage(statusCode);`. Rider and InspectCode
+enforce this convention because Roslynator's RCS1250 considers the return
+type obvious even when the signature is out of view.
 
 The pinned JetBrains command-line inspections run as part of `make build`,
 and therefore also run in pre-commit and CI. The shared
@@ -154,7 +164,17 @@ and therefore also run in pre-commit and CI. The shared
 provides Rider and the inspection gate with the same inspection severities.
 The gate fails on JetBrains warnings and errors. It runs after the .NET build,
 so plain `dotnet build` runs the Roslyn analyzers alone. Personal Rider settings
-and tool versions can still affect editor findings.
+and tool versions can still affect editor findings. Heap Allocations Viewer
+reports allocations as suggestions in production and test code. These
+suggestions do not fail the build.
+
+When Rider flags formatting that passes `make build`, check the matching
+StyleCop rule in [`.editorconfig`](.editorconfig). Rider can apply individual
+rules from a category disabled in the build. We explicitly disable SA1101,
+SA1116 and SA1117 so unambiguous member access and wrapped argument and
+parameter lists follow the same conventions in both places. Verify changes
+against the same source in Rider, `make build` and
+`dotnet format dotnet-template.slnx --verify-no-changes --severity warn`.
 
 When a dependency or project change affects analyzer rules, run
 `make analyzers-sync` and commit the generated configuration with the change.

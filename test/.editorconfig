@@ -6,6 +6,10 @@
 # relaxed here — under test/ only — each with the reason it does not apply.
 [*.cs]
 
+# JSON002 offers to mark probable JSON literals for editor tooling. Keep that hint
+# for test fixtures without making it a warning in `dotnet format`.
+dotnet_diagnostic.JSON002.severity = suggestion
+
 # Test names follow the `{method}_When{inputs}_Then{expectation}` convention, which needs
 # underscores to separate the three parts.
 dotnet_diagnostic.CA1707.severity = none
