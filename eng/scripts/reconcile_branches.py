@@ -116,7 +116,7 @@ def reconcile():
         )
     if previous and branch_tips('refs/heads/').get(target) == previous:
         print(f'Local {target} still points to its original commit. '
-              f'See docs/branch-reconciliation.md to align it with origin/{target}.')
+              f'See eng/docs/branch-reconciliation.md to align it with origin/{target}.')
 
 
 def main():

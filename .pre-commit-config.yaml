@@ -152,7 +152,7 @@ repos:
         entry: make test jetbrains-inspection-test
         language: system
         pass_filenames: false
-        files: (\.(cs|csproj|feature|slnx|props|targets|json|DotSettings)$|(^|/)\.editorconfig$|^eng/scripts/inspectcode\.py$|^tests/test_inspectcode\.py$)
+        files: (\.(cs|csproj|feature|slnx|props|targets|json|DotSettings)$|(^|/)\.editorconfig$|^eng/scripts/inspectcode\.py$|^eng/tests/test_inspectcode\.py$)
       - id: dotnet-analyzers-verify
         name: verify generated .NET analyzer rules
         entry: make analyzers-verify
@@ -164,4 +164,4 @@ repos:
         entry: make xml-documentation-test
         language: system
         pass_filenames: false
-        files: '(^|/)(\.editorconfig|stylecop\.json|Directory\.Build\.(props|targets)|Directory\.Packages\.props|packages\.lock\.json)$|^tests/test_xml_documentation\.py$'
+        files: '(^|/)(\.editorconfig|stylecop\.json|Directory\.Build\.(props|targets)|Directory\.Packages\.props|packages\.lock\.json)$|^eng/tests/test_xml_documentation\.py$'

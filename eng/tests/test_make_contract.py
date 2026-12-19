@@ -11,7 +11,7 @@ from eng.scripts import run_solution_tests
 
 class MakeContractTests(unittest.TestCase):
     def test_distclean_rejects_unsafe_paths_before_deleting_the_environment(self):
-        root = Path(__file__).resolve().parents[1]
+        root = Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp) / 'repo'
             scripts = repo / 'eng/scripts'

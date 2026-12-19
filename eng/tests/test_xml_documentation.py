@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 PRAGMAS = '''\
 #pragma warning disable
 #pragma warning restore CS1573, CS1591, SA1600, SA1601, SA1604, SA1605, SA1606, SA1607, SA1608, SA1611, SA1612, SA1613, SA1614, SA1615, SA1616, SA1617, SA1618, SA1619, SA1620, SA1621, SA1622, SA1625, SA1627, SA1629, SA1648, SA1651

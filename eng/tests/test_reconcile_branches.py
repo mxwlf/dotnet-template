@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / 'eng/scripts/reconcile_branches.py'
 
 
@@ -226,7 +226,7 @@ esac
         (overrides / 'example').mkdir()
         (overrides / 'mxwlf/dotnet-template').rename(overrides / 'example/demo')
         shutil.copyfile(ROOT / 'Makefile', self.clone / 'Makefile')
-        shutil.copyfile(ROOT / 'requirements-dev.txt', self.clone / 'requirements-dev.txt')
+        shutil.copyfile(ROOT / 'eng/requirements-dev.txt', self.clone / 'eng/requirements-dev.txt')
         (self.clone / 'venv-stamp').touch()
         return subprocess.run(
             ['make', target, 'VENV_STAMP=venv-stamp',

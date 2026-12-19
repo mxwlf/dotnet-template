@@ -23,7 +23,7 @@
 #
 #   Nothing is installed globally and no exact global Python version is
 #   required: `make setup` creates a repo-local virtualenv in .venv/ and
-#   installs the pinned `pre-commit` from requirements-dev.txt into it.
+#   installs the pinned `pre-commit` from eng/requirements-dev.txt into it.
 #
 # Setup installs hook environments before activating them in local Git config.
 # For a GitHub origin it then reconciles main and develop before applying rulesets.
@@ -59,7 +59,7 @@ else
 VENV_BIN := $(VENV)/bin
 endif
 PRE_COMMIT := $(VENV_BIN)/pre-commit
-# Marker file recording that requirements-dev.txt has been installed into
+# Marker file recording that eng/requirements-dev.txt has been installed into
 # .venv; makes `venv` a no-op until the requirements change.
 VENV_STAMP := $(VENV)/.requirements-installed
 
@@ -90,17 +90,17 @@ reconcile-branches: check-python ## Reconcile main and develop on origin in a fr
 	@$(PYTHON) eng/scripts/reconcile_branches.py
 
 branch-reconciliation-test: check-python ## Test branch reconciliation with local Git repositories
-	@$(PYTHON) -m unittest discover -s tests -p test_reconcile_branches.py
+	@$(PYTHON) -m unittest discover -s eng/tests -p test_reconcile_branches.py
 
 venv: $(VENV_STAMP) ## Create/update the repo-local virtualenv (.venv) with the pinned tooling
 
-$(VENV_STAMP): requirements-dev.txt
+$(VENV_STAMP): eng/requirements-dev.txt
 	@$(MAKE) --no-print-directory check-python
 	@$(PYTHON) -m venv $(VENV) || { \
 		echo 'Error: could not create $(VENV). Make sure $(PYTHON) has venv and pip support.' >&2; \
 		exit 1; \
 	}
-	$(VENV_BIN)/python -m pip install --disable-pip-version-check --require-virtualenv -r requirements-dev.txt
+	$(VENV_BIN)/python -m pip install --disable-pip-version-check --require-virtualenv -r eng/requirements-dev.txt
 	@touch $@
 
 tools: check-dotnet ## Restore pinned local .NET tools
@@ -150,9 +150,9 @@ ci: jetbrains-inspection-test make-contract-test security-exceptions-check branc
 security-exceptions-check: check-python ## Reject invalid or expired dependency exceptions
 	@$(PYTHON) eng/scripts/security_exceptions.py > /dev/null
 	@$(PYTHON) eng/scripts/validate_nuget_suppressions.py
-	@$(PYTHON) -m unittest discover -s tests -p test_security_exceptions.py
-	@$(PYTHON) -m unittest discover -s tests -p test_nuget_audit.py
-	@$(PYTHON) -m unittest discover -s tests -p test_nuget_suppressions.py
+	@$(PYTHON) -m unittest discover -s eng/tests -p test_security_exceptions.py
+	@$(PYTHON) -m unittest discover -s eng/tests -p test_nuget_audit.py
+	@$(PYTHON) -m unittest discover -s eng/tests -p test_nuget_suppressions.py
 
 acceptance: ci ## Run post-integration acceptance checks (extends ci by default)
 
@@ -202,10 +202,10 @@ verify-accepted-candidate: check-python ## Match a bundle to trusted evidence an
 
 .PHONY: jetbrains-inspection-test
 jetbrains-inspection-test: check-python ## Test JetBrains inspection report handling
-	$(PYTHON) -m unittest discover -s tests -p test_inspectcode.py
+	$(PYTHON) -m unittest discover -s eng/tests -p test_inspectcode.py
 
 release-bundle-test: check-python ## Test the release bundle contract
-	$(PYTHON) -m unittest discover -s tests -p 'test_release_bundle.py'
+	$(PYTHON) -m unittest discover -s eng/tests -p 'test_release_bundle.py'
 
 # The strict analyzer default is an explicit entry per rule in
 # eng/analyzers/all-rules.globalconfig, because no bulk severity entry can switch on a rule its
@@ -322,7 +322,7 @@ prune-stale-output: ## Remove $(ARTIFACTS_DIR) output for projects that no longe
 	done
 
 make-contract-test: check-python ## Test cleanup boundaries and suite selection
-	$(PYTHON) -m unittest discover -s tests -p test_make_contract.py
+	$(PYTHON) -m unittest discover -s eng/tests -p test_make_contract.py
 
 .PHONY: docs docs-check docs-serve
 # Clean both metadata and HTML so removed APIs and articles cannot survive a rebuild.
@@ -343,7 +343,7 @@ docs-serve: docs-check ## Preview the site at http://localhost:8080
 
 .PHONY: xml-documentation-test
 xml-documentation-test: check-python check-dotnet ## Verify XML documentation rules through a Release build
-	$(PYTHON) -m unittest discover -s tests -p test_xml_documentation.py
+	$(PYTHON) -m unittest discover -s eng/tests -p test_xml_documentation.py
 
 restore: check-dotnet ## Restore solution dependencies
 	dotnet restore "$(SOLUTION)"

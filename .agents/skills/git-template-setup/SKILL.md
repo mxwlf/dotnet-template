@@ -6,7 +6,7 @@ description: Set up a checkout, initialize a new repository generated from this 
 # Set up a template checkout
 
 Run from the repository root. Read the [requirements](../../../README.md#requirements)
-and [branch recovery guide](../../../docs/branch-reconciliation.md) before changing a remote.
+and [branch recovery guide](../../../eng/docs/branch-reconciliation.md) before changing a remote.
 Check the SDK with `make check-dotnet` against `global.json`. The .NET build
 uses full Git history for versioning.
 

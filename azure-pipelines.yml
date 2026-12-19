@@ -7,7 +7,7 @@
 #   3. runs `make ci` for PRs or `make acceptance` after integration.
 #
 # `make ci` builds the repo-local virtualenv (.venv/) from that interpreter and
-# installs the pinned `pre-commit` from requirements-dev.txt into it, exactly as
+# installs the pinned `pre-commit` from eng/requirements-dev.txt into it, exactly as
 # a developer's `make setup` does — so there is nothing to install globally here.
 #
 # All actual checks live in the Makefile (`make ci` and `make acceptance`) and run identically on a
@@ -18,7 +18,7 @@
 # prerequisite installation.
 #
 # Determinism: tool versions are pinned (Python below; `pre-commit` in
-# requirements-dev.txt; hook versions via `rev` in .pre-commit-config.yaml).
+# eng/requirements-dev.txt; hook versions via `rev` in .pre-commit-config.yaml).
 # Bump them deliberately.
 
 # PR validation runs for both protected branches. Each develop push runs

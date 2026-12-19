@@ -5,6 +5,6 @@
 - name: API reference
   href: ../artifacts/docfx/api/
 - name: Package metadata
-  href: package-metadata-sbom.md
+  href: ../eng/docs/package-metadata-sbom.md
 - name: Release bundles
-  href: release-contract.md
+  href: ../eng/docs/release-contract.md

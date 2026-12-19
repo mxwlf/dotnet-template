@@ -26,5 +26,5 @@ how to handle a missing document and test with a substitute catalog.
 
 ## Prepare a release
 
-1. [Define package metadata and generate a software bill of materials](package-metadata-sbom.md).
-2. [Bundle the finished files and verify the accepted candidate](release-contract.md).
+1. [Define package metadata and generate a software bill of materials](../eng/docs/package-metadata-sbom.md).
+2. [Bundle the finished files and verify the accepted candidate](../eng/docs/release-contract.md).

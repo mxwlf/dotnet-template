@@ -12,7 +12,7 @@
   npm, Go, and NuGet dependency sources or approved mirrors.
 - For a GitHub.com `origin`, configure Git fetch and push access. Install and
   authenticate **GitHub CLI (`gh`)** with repository admin access to apply
-  rulesets. [GitHub authentication](docs/branch-reconciliation.md#github-authentication)
+  rulesets. [GitHub authentication](eng/docs/branch-reconciliation.md#github-authentication)
 
 ## Getting started
 
@@ -21,7 +21,8 @@ Git hooks, a pinned SDK and tools, analyzers, build and test conventions, and a
 small release-bundle contract. It is a foundation for future NuGet library,
 command-line application, and Aspire service templates.
 
-Use the [agent skills](docs/agent-skills.md) for setup, pull request
+See [engineering operations](eng/README.md) for template maintenance.
+Use the [agent skills](eng/docs/agent-skills.md) for setup, pull request
 troubleshooting, and syncing changes from the Git template.
 
 The [example library](src/library.example/README.md) parses page ranges and
@@ -44,8 +45,8 @@ reconciles `main` and `develop` before applying rulesets to that repository.
 Setup reports when it skips rulesets because `gh` is unavailable or lacks admin
 access. A reconciliation error stops setup before ruleset application. After
 applying rulesets, setup attempts to enable
-[eligible GitHub-native scans](docs/security-baseline.md#github-native-scanning). See
-[branch reconciliation](docs/branch-reconciliation.md) for the safeguards.
+[eligible GitHub-native scans](eng/docs/security-baseline.md#github-native-scanning). See
+[branch reconciliation](eng/docs/branch-reconciliation.md) for the safeguards.
 
 For a checkout with no GitHub.com `origin`, `make setup` only configures local
 tooling. `make init` is an alias for `make setup`. Use `make setup-local` to
@@ -189,13 +190,13 @@ TRX capture works without a collector.
 
 PRs into `develop` run `make ci`. Each `develop` push runs `make acceptance`
 on the integrated commit, builds an example candidate, and records evidence
-after the package check passes. The [integration baseline](docs/integration-release.md)
+after the package check passes. The [integration baseline](eng/docs/integration-release.md)
 defines the shared phase names and the golden-release contract. The `release`,
 `publish`, and `record-release` targets are reserved for downstream projects.
 
 ## Release contract
 
-See [the release contract](docs/release-contract.md) for the shared bundle,
+See [the release contract](eng/docs/release-contract.md) for the shared bundle,
 its limitations, and the responsibilities of specialized templates. The
 foundation neither publishes packages nor deploys applications. The previous
 NuGet workflow is retained as [historical reference](examples/nuget-publish.yml.reference),
@@ -203,7 +204,7 @@ not as an enabled or ready-to-use publishing workflow.
 
 Run `make package` (also `make pack`) to build the example NuGet packages and `make example-sbom`
 to inventory the example. For a derived repository, use the
-[package metadata and SBOM checklist](docs/package-metadata-sbom.md) to
+[package metadata and SBOM checklist](eng/docs/package-metadata-sbom.md) to
 configure the package identity and the scope of each deliverable.
 
 ## Branch protection
@@ -213,7 +214,7 @@ and [`develop-protection` ruleset](.github/rulesets/develop-protection.json)
 require the `ci` job on their respective branches. For a GitHub.com `origin`,
 setup applies the rulesets after reconciling both branches when `gh` has admin
 access. A future promotion process needs explicitly configured authority
-to advance `main`. See the [ruleset guide](.github/rulesets/README.md) for
+to advance `main`. See the [ruleset guide](eng/docs/branch-policies.md) for
 setup, admin bypass, merge method, and portability details. A project adding
 required security checks must ensure they are configured and run on every
 protected pull request before applying those requirements.
@@ -223,4 +224,4 @@ protected pull request before applying those requirements.
 [MIT](LICENSE). Update project-specific package metadata and copyright details
 when adapting the example to another project.
 
-Security onboarding and exception handling are documented in [the security baseline](docs/security-baseline.md).
+Security onboarding and exception handling are documented in [the security baseline](eng/docs/security-baseline.md).

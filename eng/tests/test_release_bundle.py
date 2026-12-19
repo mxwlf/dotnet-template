@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / 'eng' / 'scripts' / 'release_bundle.py'
+SCRIPT = Path(__file__).resolve().parents[2] / 'eng' / 'scripts' / 'release_bundle.py'
 
 
 class ReleaseBundleTests(unittest.TestCase):

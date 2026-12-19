@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-path = Path(__file__).resolve().parents[1] / 'eng/scripts/nuget_audit.py'
+path = Path(__file__).resolve().parents[2] / 'eng/scripts/nuget_audit.py'
 spec = importlib.util.spec_from_file_location('nuget_audit', path)
 audit = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(audit)

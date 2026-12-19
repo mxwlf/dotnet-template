@@ -1,6 +1,6 @@
 # Branch protection as code
 
-The JSON files in this directory are this repository's GitHub **rulesets** —
+The JSON files in `.github/rulesets/` are this repository's GitHub **rulesets** —
 branch protection — stored as code. Manage them from the repository root:
 
 ```sh
@@ -20,7 +20,7 @@ workflow they impose — how a change reaches `develop` — see
 ## What the shipped rulesets enforce
 
 The integration branch is `develop`; `main` is intended to record the promoted
-source commit. On a GitHub.com clone, [`make setup`](../../docs/branch-reconciliation.md)
+source commit. On a GitHub.com clone, [`make setup`](branch-reconciliation.md)
 reconciles the branches before applying rulesets with admin credentials. Both
 rulesets block deletion and force pushes, require a PR, one approval, resolved
 review threads, an up-to-date branch and the `ci` check. They permit merge
@@ -36,7 +36,7 @@ The shipped rulesets do not grant an automation identity permission to update
 `main`. A project implementing promotion must explicitly configure and review
 that authority, or use a reviewed alternative. A bypass may skip the full
 ruleset, including signature checks; only a verified, successfully promoted
-candidate should be recorded. See the [integration and release baseline](../../docs/integration-release.md).
+candidate should be recorded. See the [integration and release baseline](integration-release.md).
 
 Merge commits preserve authors' branch commits and their signatures. The
 repository must also permit merge commits; the ruleset cannot enable them.
@@ -81,7 +81,7 @@ and `apply` turns it on again. Runs limited with `RULESET=` skip it.
 
 A required status check that is never reported is never green, so the pull
 request waits on it forever. The `context` value here (`ci`) is the **job id**
-in [`.github/workflows/ci.yml`](../workflows/ci.yml), and that workflow's
+in [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), and that workflow's
 `pull_request` trigger has to include every branch these rulesets protect. If
 you rename the job, or add a protected branch, update both files together.
 
@@ -107,10 +107,10 @@ make rulesets-apply RULESET=protect-main
 make rulesets-diff RULESET=protect-main
 ```
 
-For `mxwlf/dotnet-template`, the [repository-specific definition](repositories/mxwlf/dotnet-template/protect-main.json)
+For `mxwlf/dotnet-template`, the [repository-specific definition](../../.github/rulesets/repositories/mxwlf/dotnet-template/protect-main.json)
 preserves the existing CodeQL and code-quality gates. Diff, apply, and export
 use that file for this repository. Other repositories use the portable rules
-unless they provide their own definition under `repositories/OWNER/REPO/`
+unless they provide their own definition under `.github/rulesets/repositories/OWNER/REPO/`
 with the same filename and ruleset name. Add code-scanning requirements only
 after configuring the corresponding scans.
 
@@ -148,7 +148,7 @@ JSON has no comments. `eng/scripts/github-rulesets.sh` strips any key beginning 
 regenerates them verbatim from the API and will drop it. Durable explanation
 belongs in this file.
 
-If the project has a JSON formatter — Prettier, say — exclude this directory from
+If the project has a JSON formatter — Prettier, say — exclude `.github/rulesets/` from
 it. `make rulesets-export` writes these files in the canonical form the script
 normalizes to (2-space indent, sorted keys, one array element per line), and a
 formatter that collapses short arrays will disagree with that on every export:
@@ -160,7 +160,7 @@ the change back into the repo; otherwise the next `make rulesets-apply` will
 silently revert it.
 
 **`apply` never deletes.** It creates and updates the rulesets named by the files
-here, and ignores anything else on the repo. Removing a file therefore leaves its
+in `.github/rulesets/`, and ignores anything else on the repo. Removing a file therefore leaves its
 ruleset live on GitHub — delete that one yourself:
 
 ```sh

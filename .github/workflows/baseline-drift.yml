@@ -60,7 +60,7 @@ jobs:
           git diff --exit-code "$pinned" HEAD -- \
             .pre-commit-config.yaml .github/workflows/actions-lock.yml \
             .github/workflows/security.yml .github/dependabot.yml \
-            scripts/security_exceptions.py || {
+            scripts/security_exceptions.py eng/scripts/security_exceptions.py || {
             echo '::error::Upstream baseline changed; review and update the pinned revision.'
             exit 1
           }

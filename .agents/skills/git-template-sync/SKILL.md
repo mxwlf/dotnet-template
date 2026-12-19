@@ -16,7 +16,7 @@ description: Compare or port selected Git template changes between SHA-256 and S
    temporary directories with `git archive` and compare them with
    `git diff --no-index -- SOURCE_DIR TARGET_DIR` (exit 1 means differences).
    Do not merge unrelated histories or cherry-pick across object formats.
-3. For .NET, read the [baseline guide](../../../docs/security-baseline.md#comparing-the-git-baseline).
+3. For .NET, read the [baseline guide](../../../eng/docs/security-baseline.md#comparing-the-git-baseline).
    Resolve the repository ID and SHA-1 commit pinned in
    `.github/workflows/baseline-drift.yml`. Against a clean checkout at that
    revision, run `.venv/bin/python eng/scripts/check_git_baseline.py --baseline DIR`
@@ -32,7 +32,7 @@ description: Compare or port selected Git template changes between SHA-256 and S
 5. Follow the destination's [build and test conventions](../../../README.md#build-and-test-conventions).
    Check `git diff --check`, run relevant tests and `make check`. Run
    `make ci` when appropriate and review any hook edits. If Actions changed,
-   follow the [lock verification procedure](../../../docs/security-baseline.md).
+   follow the [lock verification procedure](../../../eng/docs/security-baseline.md).
    Avoid `make setup` as a test because it can change the remote.
 
 Report the source commit, destination branch, changes carried over, deliberate

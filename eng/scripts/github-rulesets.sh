@@ -78,7 +78,7 @@ origin_repo() {
 # committed file (JSON has no comments) without being sent to the API or
 # showing up as drift. Note that `export` regenerates files verbatim from the
 # API, so it does not preserve such comments — durable prose belongs in
-# .github/rulesets/README.md.
+# eng/docs/branch-policies.md.
 NORMALIZE_PY='
 import json, sys
 
