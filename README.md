@@ -153,10 +153,10 @@ check that comments accurately explain the code. Generated code is excluded.
 Prefer conventional constructors. Rider and Roslyn leave existing primary
 constructors in place and do not suggest converting conventional constructors.
 Use target-typed `new` when the type is clear at the point of construction,
-such as `private readonly Uri _endpoint = new(url);`. Spell out the type in a return statement,
-such as `return new HttpResponseMessage(statusCode);`. Rider and InspectCode
-enforce this convention because Roslynator's RCS1250 considers the return
-type obvious even when the signature is out of view.
+such as `private readonly Uri _endpoint = new(url);`. Spell out the type in a
+return statement, such as `return new HttpResponseMessage(statusCode);`.
+Rider and InspectCode enforce this convention because rule RCS1250
+considers the return type obvious even when the signature is out of view.
 
 The pinned JetBrains command-line inspections run as part of `make build`,
 and therefore also run in pre-commit and CI. The shared
