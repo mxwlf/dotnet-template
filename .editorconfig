@@ -109,6 +109,14 @@ dotnet_analyzer_diagnostic.category-StyleCop.CSharp.LayoutRules.severity = none
 dotnet_analyzer_diagnostic.category-StyleCop.CSharp.SpecialRules.severity = none
 dotnet_analyzer_diagnostic.category-StyleCop.CSharp.AlternativeRules.severity = none
 
+# Rider also uses individual StyleCop rules to configure its own inspections. The
+# category setting alone leaves Rider requiring `this.` (SA1101), the first argument
+# on a new line (SA1116), and one parameter per line in multiline lists (SA1117).
+# Match the build while preserving the other spacing and indentation checks.
+dotnet_diagnostic.SA1101.severity = none
+dotnet_diagnostic.SA1116.severity = none
+dotnet_diagnostic.SA1117.severity = none
+
 # Require meaningful XML structure on all accessibility levels, including tests. Inherited
 # documentation is accepted for implementations and overrides; review still judges the prose.
 dotnet_diagnostic.SA1600.severity = warning
@@ -160,13 +168,10 @@ dotnet_diagnostic.IDE0058.severity = none
 dotnet_diagnostic.IDE0045.severity = suggestion
 dotnet_diagnostic.IDE0046.severity = suggestion
 
-# IDE0290: Use primary constructor.
-#
-# A primary constructor cannot validate what it captures. A constructor that rejects a null
-# dependency at construction time, instead of failing later on every call, has nowhere to put the
-# throw in the generated form. A suggestion rather than off, because for a type that only stores its
-# parameters the rule is right.
-dotnet_diagnostic.IDE0290.severity = suggestion
+# Prefer conventional constructors. Leave existing primary constructors alone.
+csharp_style_prefer_primary_constructors = false
+dotnet_diagnostic.IDE0290.severity = none
+resharper_convert_to_primary_constructor_highlighting = none
 
 # Keep explicitly stored fields instead of capturing primary constructor parameters.
 resharper_replace_with_primary_constructor_parameter_highlighting = none
@@ -404,8 +409,11 @@ roslynator_blank_line_between_switch_sections = true
 roslynator_blank_line_between_closing_brace_and_switch_section = true
 roslynator_blank_line_between_single_line_accessors = false
 roslynator_trailing_comma_style = include_when_multiline
+resharper_csharp_trailing_comma_in_multiline_lists = true
+resharper_csharp_trailing_comma_in_singleline_lists = false
 roslynator_tab_length = 4
 roslynator_max_line_length = 200
+max_line_length = 200
 
 # Keep all using directives adjacent.
 roslynator_blank_line_between_using_directives = never
@@ -415,7 +423,13 @@ roslynator_blank_line_between_using_directives = never
 roslynator_use_var = always
 roslynator_use_var_instead_of_implicit_object_creation = true
 roslynator_use_collection_expression = true
-roslynator_object_creation_type_style = implicit_when_type_is_obvious
+# Roslynator considers a method's return type obvious even when it is out of
+# view. Let Rider and InspectCode enforce the same rule for both forms of new.
+dotnet_diagnostic.RCS1250.severity = none
+resharper_csharp_object_creation_when_type_evident = target_typed
+resharper_csharp_object_creation_when_type_not_evident = explicitly_typed
+resharper_arrange_object_creation_when_type_evident_highlighting = warning
+resharper_arrange_object_creation_when_type_not_evident_highlighting = warning
 roslynator_array_creation_type_style = implicit_when_type_is_obvious
 roslynator_prefix_field_identifier_with_underscore = true
 roslynator_use_block_body_when_declaration_spans_over_multiple_lines = true

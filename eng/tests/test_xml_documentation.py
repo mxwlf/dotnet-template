@@ -78,9 +78,12 @@ internal sealed class Provider : IProvider
 /// <param name="value">The value to store.</param>
 internal sealed class Primary(int value)
 {
+    private const int Offset = 1;
+    private readonly int _value = value + Offset;
+
     /// <summary>Returns the stored value.</summary>
     /// <returns>The stored value.</returns>
-    public int Read() => value;
+    public int Read() => _value;
 }
 '''
 

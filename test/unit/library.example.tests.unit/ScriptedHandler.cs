@@ -52,7 +52,7 @@ internal sealed class ScriptedHandler(Func<int, HttpResponseMessage> respond) : 
     /// <returns>The HTTP response containing the supplied JSON.</returns>
     internal static HttpResponseMessage JsonResponse(string json)
     {
-        return new(HttpStatusCode.OK)
+        return new HttpResponseMessage(HttpStatusCode.OK)
         {
             Content = new StringContent(json, Encoding.UTF8, "application/json"),
         };
@@ -66,7 +66,7 @@ internal sealed class ScriptedHandler(Func<int, HttpResponseMessage> respond) : 
     /// <returns>The response with a retry-after header.</returns>
     internal static HttpResponseMessage RetryableResponse(HttpStatusCode statusCode, TimeSpan? retryAfter = null)
     {
-        return new(statusCode)
+        return new HttpResponseMessage(statusCode)
         {
             Headers = { RetryAfter = new RetryConditionHeaderValue(retryAfter ?? TimeSpan.Zero) },
         };

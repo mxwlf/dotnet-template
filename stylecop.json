@@ -4,7 +4,8 @@
       "systemUsingDirectivesFirst": false
     },
     "documentationRules": {
-      "documentPrivateElements": true
+      "documentPrivateElements": true,
+      "documentPrivateFields": false
     }
   }
 }
