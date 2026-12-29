@@ -9,8 +9,8 @@
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
     <!-- The `.v3` package is the xunit v3 flavour of martincostello/xunit-logging; the
          unsuffixed MartinCostello.Logging.XUnit package targets xunit v2 and does not work here. -->
-    <PackageVersion Include="MartinCostello.Logging.XUnit.v3" Version="0.7.1" />
-    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.357" />
+    <PackageVersion Include="MartinCostello.Logging.XUnit.v3" Version="0.7.2" />
+    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.367" />
     <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
     <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.1.0" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
@@ -30,7 +30,7 @@
          Beware the similarly named `report-github`: that one belongs to the unrelated
          GitHubActionsTestLogger package and is not an alias for this one. -->
     <PackageVersion Include="Microsoft.Testing.Extensions.GitHubActionsReport" Version="2.5.3" />
-    <PackageVersion Include="Microsoft.Testing.Extensions.OpenTelemetry" Version="2.5.2" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.OpenTelemetry" Version="2.5.3" />
     <PackageVersion Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.13.4" />
     <PackageVersion Include="Nerdbank.GitVersioning" Version="3.10.94" />
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
